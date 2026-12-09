@@ -57,6 +57,18 @@
 
           <q-item-section class="text-h6 text-weight-bold">About</q-item-section>
         </q-item>
+        <q-item
+          to="/calculator"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="calculate" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Calculator</q-item-section>
+        </q-item>
       </q-list>
 
     </q-drawer>
