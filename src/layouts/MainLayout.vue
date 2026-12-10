@@ -57,6 +57,18 @@
 
           <q-item-section class="text-h6 text-weight-bold">About</q-item-section>
         </q-item>
+        <q-item
+          to="/cookie-clicker"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="fas fa-cookie" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Cookie Clicker</q-item-section>
+        </q-item>
       </q-list>
 
     </q-drawer>
