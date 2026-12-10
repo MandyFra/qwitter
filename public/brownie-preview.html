@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fudgy Chocolate Brownies Recipe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1da1f2;
+            --secondary: #26A69A;
+            --accent: #9C27B0;
+            --dark: #1D1D1D;
+            --positive: #21BA45;
+            --negative: #C10015;
+            --info: #31CCEC;
+            --warning: #F2C037;
+            --grey-1: #f5f5f5;
+            --grey-2: #eeeeee;
+            --grey-4: #bdbdbd;
+            --grey-7: #616161;
+            --text-dark: #212121;
+            --border-color: #e0e0e0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #fafafa;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--grey-7);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .info-card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: box-shadow 0.2s ease;
+        }
+
+        .info-card:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .info-card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .info-card-value {
+            font-size: 0.95rem;
+            color: var(--grey-7);
+        }
+
+        section {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: white;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .ingredients-list {
+            list-style: none;
+        }
+
+        .ingredient-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--grey-2);
+        }
+
+        .ingredient-item:last-child {
+            border-bottom: none;
+        }
+
+        .ingredient-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .ingredient-text {
+            flex: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        .ingredient-item input:checked ~ .ingredient-text {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .instructions-list {
+            list-style: none;
+        }
+
+        .instruction-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--grey-2);
+        }
+
+        .instruction-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .instruction-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .instruction-content h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .instruction-time {
+            font-size: 0.85rem;
+            color: var(--grey-7);
+            margin-bottom: 8px;
+        }
+
+        .instruction-text {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+
+        .tips-section {
+            background-color: #fffbf0;
+            border-left: 4px solid var(--warning);
+        }
+
+        .tips-list {
+            list-style: none;
+        }
+
+        .tip-item {
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(242, 192, 55, 0.2);
+        }
+
+        .tip-item:last-child {
+            border-bottom: none;
+        }
+
+        .tip-item::before {
+            content: "✓ ";
+            color: var(--positive);
+            font-weight: 700;
+            margin-right: 10px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1a8cd8;
+            box-shadow: 0 2px 8px rgba(29, 161, 242, 0.3);
+        }
+
+        .btn-primary:focus {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #228a7e;
+            box-shadow: 0 2px 8px rgba(38, 166, 154, 0.3);
+        }
+
+        .btn-secondary:focus {
+            outline: 2px solid var(--secondary);
+            outline-offset: 2px;
+        }
+
+        .btn-secondary:active {
+            transform: scale(0.98);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--info);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+            }
+
+            .instruction-item {
+                gap: 15px;
+            }
+
+            .instruction-number {
+                width: 36px;
+                height: 36px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media print {
+            body {
+                background-color: white;
+            }
+
+            .button-group {
+                display: none;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+
+            section {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Accessibility improvements */
+        button:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        input[type="checkbox"]:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
+        }
+
+        /* Ensure sufficient color contrast */
+        .info-card-value {
+            color: #424242; /* Improved contrast */
+        }
+
+        .instruction-text {
+            color: #212121; /* Improved contrast */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Fudgy Chocolate Brownies</h1>
+            <p class="subtitle">Rich, decadent, and absolutely delicious</p>
+        </header>
+
+        <!-- Info Cards -->
+        <div class="info-grid">
+            <div class="info-card">
+                <div class="info-card-title">⏱️ Prep Time</div>
+                <div class="info-card-value">15 minutes</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-title">🔥 Bake Time</div>
+                <div class="info-card-value">25-30 minutes</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-title">🍰 Yield</div>
+                <div class="info-card-value">12 brownies</div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-title">⭐ Difficulty</div>
+                <div class="info-card-value">Easy</div>
+            </div>
+        </div>
+
+        <!-- Ingredients Section -->
+        <section>
+            <h2>Ingredients</h2>
+            <div class="card">
+                <div class="card-content">
+                    <ul class="ingredients-list">
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing1">
+                            <label for="ing1" class="ingredient-text">1/2 cup (115g) unsalted butter</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing2">
+                            <label for="ing2" class="ingredient-text">4 oz (115g) dark chocolate, chopped</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing3">
+                            <label for="ing3" class="ingredient-text">1 cup (200g) granulated sugar</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing4">
+                            <label for="ing4" class="ingredient-text">2 large eggs</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing5">
+                            <label for="ing5" class="ingredient-text">1 teaspoon vanilla extract</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing6">
+                            <label for="ing6" class="ingredient-text">3/4 cup (90g) all-purpose flour</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing7">
+                            <label for="ing7" class="ingredient-text">1/4 cup (25g) unsweetened cocoa powder</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing8">
+                            <label for="ing8" class="ingredient-text">1/4 teaspoon salt</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing9">
+                            <label for="ing9" class="ingredient-text">1/2 teaspoon baking powder</label>
+                        </li>
+                        <li class="ingredient-item">
+                            <input type="checkbox" class="ingredient-checkbox" id="ing10">
+                            <label for="ing10" class="ingredient-text">1/2 cup (85g) chocolate chips (optional)</label>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instructions Section -->
+        <section>
+            <h2>Instructions</h2>
+            <div class="card">
+                <div class="card-content">
+                    <ol class="instructions-list">
+                        <li class="instruction-item">
+                            <div class="instruction-number">1</div>
+                            <div class="instruction-content">
+                                <h3>Preheat & Prepare</h3>
+                                <div class="instruction-time">⏱️ 5 minutes</div>
+                                <div class="instruction-text">Preheat oven to 350°F (175°C). Grease and line an 8x8 inch baking pan with parchment paper.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">2</div>
+                            <div class="instruction-content">
+                                <h3>Melt Chocolate</h3>
+                                <div class="instruction-time">⏱️ 3 minutes</div>
+                                <div class="instruction-text">Melt butter and chopped chocolate together in a heatproof bowl over simmering water, stirring occasionally until smooth.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">3</div>
+                            <div class="instruction-content">
+                                <h3>Add Sugar</h3>
+                                <div class="instruction-time">⏱️ 2 minutes</div>
+                                <div class="instruction-text">Remove from heat and stir in sugar until well combined. Let cool slightly.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">4</div>
+                            <div class="instruction-content">
+                                <h3>Add Eggs & Vanilla</h3>
+                                <div class="instruction-time">⏱️ 2 minutes</div>
+                                <div class="instruction-text">Beat in eggs one at a time, then add vanilla extract.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">5</div>
+                            <div class="instruction-content">
+                                <h3>Mix Dry Ingredients</h3>
+                                <div class="instruction-time">⏱️ 2 minutes</div>
+                                <div class="instruction-text">In a separate bowl, whisk together flour, cocoa powder, salt, and baking powder.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">6</div>
+                            <div class="instruction-content">
+                                <h3>Combine</h3>
+                                <div class="instruction-time">⏱️ 2 minutes</div>
+                                <div class="instruction-text">Fold dry ingredients into wet ingredients until just combined. Stir in chocolate chips if using.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">7</div>
+                            <div class="instruction-content">
+                                <h3>Pour Batter</h3>
+                                <div class="instruction-time">⏱️ 1 minute</div>
+                                <div class="instruction-text">Pour batter into prepared pan and smooth the top.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">8</div>
+                            <div class="instruction-content">
+                                <h3>Bake</h3>
+                                <div class="instruction-time">⏱️ 28 minutes</div>
+                                <div class="instruction-text">Bake for 25-30 minutes until a toothpick inserted in the center comes out with a few moist crumbs.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">9</div>
+                            <div class="instruction-content">
+                                <h3>Cool</h3>
+                                <div class="instruction-time">⏱️ 15 minutes</div>
+                                <div class="instruction-text">Cool in pan for 15 minutes, then turn out onto a wire rack to cool completely.</div>
+                            </div>
+                        </li>
+                        <li class="instruction-item">
+                            <div class="instruction-number">10</div>
+                            <div class="instruction-content">
+                                <h3>Serve</h3>
+                                <div class="instruction-time">⏱️ 5 minutes</div>
+                                <div class="instruction-text">Cut into 12 squares and serve. Store in an airtight container for up to 5 days.</div>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tips Section -->
+        <section>
+            <h2>Pro Tips</h2>
+            <div class="card tips-section">
+                <div class="card-content">
+                    <ul class="tips-list">
+                        <li class="tip-item">Do not overbake! Brownies should be fudgy in the center. A toothpick with a few moist crumbs is perfect.</li>
+                        <li class="tip-item">Use high-quality chocolate for the best flavor and texture.</li>
+                        <li class="tip-item">Room temperature eggs mix better and create a smoother batter.</li>
+                        <li class="tip-item">For extra fudgy brownies, slightly underbake them by 1-2 minutes.</li>
+                        <li class="tip-item">Let brownies cool completely before cutting for clean edges.</li>
+                        <li class="tip-item">Brownies taste even better the next day as flavors develop!</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <button class="btn-primary" onclick="printRecipe()" aria-label="Print this recipe">
+                🖨️ Print Recipe
+            </button>
+            <button class="btn-secondary" onclick="shareRecipe()" aria-label="Share this recipe">
+                📤 Share
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function printRecipe() {
+            window.print();
+        }
+
+        function shareRecipe() {
+            const text = 'Check out this amazing Fudgy Chocolate Brownie recipe!';
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Fudgy Chocolate Brownies',
+                    text: text,
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                showNotification('Share functionality not available on this device');
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add keyboard support for checkboxes
+        document.querySelectorAll('.ingredient-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('keydown', (e) => {
+                if (e.key === ' ') {
+                    e.preventDefault();
+                    checkbox.checked = !checkbox.checked;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
