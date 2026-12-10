@@ -81,6 +81,18 @@
 
           <q-item-section class="text-h6 text-weight-bold">Cookie Baking Game</q-item-section>
         </q-item>
+        <q-item
+          to="/bow-try-on"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="fas fa-ribbon" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Bow Try-On</q-item-section>
+        </q-item>
       </q-list>
 
     </q-drawer>
