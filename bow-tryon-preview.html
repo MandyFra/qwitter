@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festive Bow Try-On - Live Camera</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .camera-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .camera-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #667eea;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            flex: 1;
+            min-width: 120px;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e8e8e8;
+            border-color: #667eea;
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .control-group {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .control-group h3 {
+            color: #333;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .control-group label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .control-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb:hover {
+            background: #5568d3;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .control-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .control-group input[type="range"]::-moz-range-thumb:hover {
+            background: #5568d3;
+            box-shadow: 0 0 8px rgba(102, 126, 234, 0.5);
+        }
+
+        .control-group input[type="range"]:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .value-display {
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .color-btn {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            padding: 0;
+            min-width: 50px;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 2px;
+        }
+
+        .color-btn.active {
+            border-color: #333;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
+        }
+
+        .placement-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .placement-btn {
+            padding: 0.75rem;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #555;
+            transition: all 0.2s;
+        }
+
+        .placement-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .placement-btn:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
+        .placement-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .status-message {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-message.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .status-message.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .status-message.info {
+            background: #eef;
+            color: #33c;
+            border: 1px solid #ccf;
+        }
+
+        .snapshot-preview {
+            margin-top: 1rem;
+            border-radius: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .snapshot-preview.show {
+            display: block;
+        }
+
+        .snapshot-preview img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .snapshot-preview-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .download-link {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .download-link:hover {
+            background: #5568d3;
+        }
+
+        .download-link:focus-visible {
+            outline: 3px solid #764ba2;
+            outline-offset: 2px;
+        }
+
+        .info-box {
+            background: #eef;
+            border-left: 4px solid #33c;
+            padding: 1rem;
+            border-radius: 8px;
+            color: #333;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-box strong {
+            color: #33c;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎀 Festive Bow Try-On</h1>
+        
+        <div class="info-box">
+            <strong>Welcome!</strong> Use your device camera to try on different festive bows. Adjust placement, rotation, scale, and colors to find your perfect look!
+        </div>
+
+        <div id="statusMessage" class="status-message" role="status" aria-live="polite"></div>
+
+        <div class="main-content">
+            <div class="camera-section">
+                <div class="camera-container">
+                    <video id="video" autoplay playsinline muted aria-label="Live camera feed"></video>
+                    <canvas id="bowCanvas"></canvas>
+                </div>
+                <div class="camera-controls">
+                    <button id="startBtn" class="btn-primary" aria-label="Start camera">
+                        📷 Start Camera
+                    </button>
+                    <button id="stopBtn" class="btn-primary" disabled aria-label="Stop camera">
+                        ⏹️ Stop
+                    </button>
+                    <button id="snapshotBtn" class="btn-secondary" disabled aria-label="Take snapshot">
+                        📸 Snapshot
+                    </button>
+                </div>
+                <div id="snapshotPreview" class="snapshot-preview">
+                    <div class="snapshot-preview-label">Last Snapshot:</div>
+                    <img id="snapshotImg" alt="Your snapshot with bow">
+                    <a id="downloadLink" class="download-link" download="bow-snapshot.png">⬇️ Download</a>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="control-group">
+                    <h3>Bow Placement</h3>
+                    <div class="placement-buttons">
+                        <button class="placement-btn active" data-placement="hair" aria-pressed="true">Hair</button>
+                        <button class="placement-btn" data-placement="collar" aria-pressed="false">Collar</button>
+                        <button class="placement-btn" data-placement="wrist" aria-pressed="false">Wrist</button>
+                        <button class="placement-btn" data-placement="center" aria-pressed="false">Center</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Bow Color</h3>
+                    <div class="color-palette">
+                        <button class="color-btn active" data-color="#DC143C" style="background: #DC143C;" title="Crimson Red" aria-label="Crimson Red" aria-pressed="true"></button>
+                        <button class="color-btn" data-color="#FFFFFF" style="background: #FFFFFF; border: 2px solid #ddd;" title="White" aria-label="White" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#FFD700" style="background: #FFD700;" title="Gold" aria-label="Gold" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#C0C0C0" style="background: #C0C0C0;" title="Silver" aria-label="Silver" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#FFB6C1" style="background: #FFB6C1;" title="Light Pink" aria-label="Light Pink" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#87CEEB" style="background: #87CEEB;" title="Sky Blue" aria-label="Sky Blue" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#DDA0DD" style="background: #DDA0DD;" title="Plum" aria-label="Plum" aria-pressed="false"></button>
+                        <button class="color-btn" data-color="#F0E68C" style="background: #F0E68C;" title="Khaki" aria-label="Khaki" aria-pressed="false"></button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Rotation</h3>
+                    <label for="rotationSlider">Angle: <span id="rotationValue">0</span>°</label>
+                    <input type="range" id="rotationSlider" min="0" max="360" value="0" aria-label="Bow rotation angle">
+                    <div class="value-display" id="rotationDisplay">0°</div>
+                </div>
+
+                <div class="control-group">
+                    <h3>Scale</h3>
+                    <label for="scaleSlider">Size: <span id="scaleValue">1.0</span>x</label>
+                    <input type="range" id="scaleSlider" min="0.5" max="2" step="0.1" value="1" aria-label="Bow scale">
+                    <div class="value-display" id="scaleDisplay">1.0x</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            cameraActive: false,
+            placement: 'hair',
+            color: '#DC143C',
+            rotation: 0,
+            scale: 1,
+            stream: null,
+            animationId: null
+        };
+
+        // DOM elements
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('bowCanvas');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const snapshotBtn = document.getElementById('snapshotBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        const rotationSlider = document.getElementById('rotationSlider');
+        const rotationValue = document.getElementById('rotationValue');
+        const rotationDisplay = document.getElementById('rotationDisplay');
+        const scaleSlider = document.getElementById('scaleSlider');
+        const scaleValue = document.getElementById('scaleValue');
+        const scaleDisplay = document.getElementById('scaleDisplay');
+        const snapshotPreview = document.getElementById('snapshotPreview');
+        const snapshotImg = document.getElementById('snapshotImg');
+        const downloadLink = document.getElementById('downloadLink');
+
+        // Utility functions
+        function showStatus(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message show ${type}`;
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 4000);
+        }
+
+        function resizeCanvas() {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+        }
+
+        // Draw bow function
+        function drawBow(x, y, size, rotation, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate((rotation * Math.PI) / 180);
+
+            // Bow knot (center)
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, size * 8, size * 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Left loop
+            ctx.beginPath();
+            ctx.ellipse(-size * 20, 0, size * 18, size * 25, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Right loop
+            ctx.beginPath();
+            ctx.ellipse(size * 20, 0, size * 18, size * 25, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Left tail
+            ctx.fillRect(-size * 6, size * 12, size * 12, size * 40);
+
+            // Right tail
+            ctx.fillRect(-size * 6, size * 12, size * 12, size * 40);
+            ctx.translate(size * 12, 0);
+            ctx.fillRect(-size * 6, size * 12, size * 12, size * 40);
+
+            // Highlight for dimension
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(-size * 20, -size * 10, size * 12, size * 15, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(size * 20, -size * 10, size * 12, size * 15, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Get bow position based on placement
+        function getBowPosition() {
+            const w = canvas.width;
+            const h = canvas.height;
+            const positions = {
+                hair: { x: w * 0.5, y: h * 0.15, size: 3 },
+                collar: { x: w * 0.5, y: h * 0.35, size: 2.5 },
+                wrist: { x: w * 0.15, y: h * 0.75, size: 2 },
+                center: { x: w * 0.5, y: h * 0.5, size: 3.5 }
+            };
+            return positions[state.placement] || positions.hair;
+        }
+
+        // Animation loop
+        function animate() {
+            if (!state.cameraActive) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const pos = getBowPosition();
+            const size = pos.size * state.scale;
+            drawBow(pos.x, pos.y, size, state.rotation, state.color);
+
+            state.animationId = requestAnimationFrame(animate);
+        }
+
+        // Camera functions
+        async function startCamera() {
+            try {
+                const constraints = {
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                };
+
+                state.stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = state.stream;
+
+                video.onloadedmetadata = () => {
+                    resizeCanvas();
+                    state.cameraActive = true;
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    snapshotBtn.disabled = false;
+                    showStatus('Camera started! Adjust the bow to your liking.', 'success');
+                    animate();
+                };
+            } catch (error) {
+                console.error('Camera error:', error);
+                showStatus(`Camera error: ${error.message}`, 'error');
+            }
+        }
+
+        function stopCamera() {
+            if (state.stream) {
+                state.stream.getTracks().forEach(track => track.stop());
+                state.stream = null;
+            }
+            state.cameraActive = false;
+            if (state.animationId) {
+                cancelAnimationFrame(state.animationId);
+            }
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            snapshotBtn.disabled = true;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            showStatus('Camera stopped.', 'info');
+        }
+
+        function takeSnapshot() {
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width;
+            tempCanvas.height = canvas.height;
+            const tempCtx = tempCanvas.getContext('2d');
+
+            // Draw video frame
+            tempCtx.drawImage(video, 0, 0);
+
+            // Draw bow on top
+            const pos = getBowPosition();
+            const size = pos.size * state.scale;
+            drawBow.call({ canvas: tempCanvas, ctx: tempCtx }, pos.x, pos.y, size, state.rotation, state.color);
+
+            // Actually draw the bow on temp canvas
+            tempCtx.save();
+            tempCtx.translate(pos.x, pos.y);
+            tempCtx.rotate((state.rotation * Math.PI) / 180);
+
+            tempCtx.fillStyle = state.color;
+            tempCtx.beginPath();
+            tempCtx.ellipse(0, 0, size * 8, size * 12, 0, 0, Math.PI * 2);
+            tempCtx.fill();
+
+            tempCtx.beginPath();
+            tempCtx.ellipse(-size * 20, 0, size * 18, size * 25, -0.3, 0, Math.PI * 2);
+            tempCtx.fill();
+
+            tempCtx.beginPath();
+            tempCtx.ellipse(size * 20, 0, size * 18, size * 25, 0.3, 0, Math.PI * 2);
+            tempCtx.fill();
+
+            tempCtx.fillRect(-size * 6, size * 12, size * 12, size * 40);
+            tempCtx.translate(size * 12, 0);
+            tempCtx.fillRect(-size * 6, size * 12, size * 12, size * 40);
+
+            tempCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            tempCtx.beginPath();
+            tempCtx.ellipse(-size * 20, -size * 10, size * 12, size * 15, -0.3, 0, Math.PI * 2);
+            tempCtx.fill();
+            tempCtx.beginPath();
+            tempCtx.ellipse(size * 20, -size * 10, size * 12, size * 15, 0.3, 0, Math.PI * 2);
+            tempCtx.fill();
+
+            tempCtx.restore();
+
+            const dataUrl = tempCanvas.toDataURL('image/png');
+            snapshotImg.src = dataUrl;
+            downloadLink.href = dataUrl;
+            snapshotPreview.classList.add('show');
+            showStatus('Snapshot captured! You look fabulous! 🎀', 'success');
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', startCamera);
+        stopBtn.addEventListener('click', stopCamera);
+        snapshotBtn.addEventListener('click', takeSnapshot);
+
+        // Placement buttons
+        document.querySelectorAll('.placement-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.placement-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+                state.placement = btn.dataset.placement;
+            });
+        });
+
+        // Color buttons
+        document.querySelectorAll('.color-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.color-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-pressed', 'true');
+                state.color = btn.dataset.color;
+            });
+        });
+
+        // Rotation slider
+        rotationSlider.addEventListener('input', (e) => {
+            state.rotation = parseInt(e.target.value);
+            rotationValue.textContent = state.rotation;
+            rotationDisplay.textContent = state.rotation + '°';
+        });
+
+        // Scale slider
+        scaleSlider.addEventListener('input', (e) => {
+            state.scale = parseFloat(e.target.value);
+            scaleValue.textContent = state.scale.toFixed(1);
+            scaleDisplay.textContent = state.scale.toFixed(1) + 'x';
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && snapshotBtn.disabled === false) {
+                takeSnapshot();
+            }
+            if (e.key === 'Escape' && state.cameraActive) {
+                stopCamera();
+            }
+        });
+
+        // Initial message
+        showStatus('Click "Start Camera" to begin trying on bows!', 'info');
+    </script>
+</body>
+</html>
