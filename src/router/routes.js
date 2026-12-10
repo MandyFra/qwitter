@@ -23,6 +23,11 @@ const routes = [
         path: '/cookie-baking-game',
         component: () => import('pages/PageCookieBakingGame.vue'),
         name: 'CookieBakingGame'
+      },
+      {
+        path: '/bow-tryon',
+        component: () => import('pages/PageBowTryOn.vue'),
+        name: 'BowTryOn'
       }
     ]
   },
