@@ -150,8 +150,8 @@
 
       <!-- Stage 4: Decorating -->
       <section v-if="currentStage === 3" class="stage-section" aria-label="Stage 4: Decorate Cookies">
-        <h2>Stage 4: Decorate Your Cookies</h2>
-        <p class="stage-description">Move your mouse over the cookie to decorate it! Or click to add decorations.</p>
+        <h2>Stage 4: Decorate Your Sugar Cookie</h2>
+        <p class="stage-description">Add star sprinkles and toppings to your sugar cookie! Move your mouse over it to decorate.</p>
 
         <div class="decorating-container">
           <div class="decoration-canvas">
@@ -306,13 +306,13 @@ export default {
       
       // Stage 4: Decorating
       decorationOptions: [
+        { id: 'sprinkles', name: 'Sprinkles', emoji: '⭐' },
         { id: 'frosting', name: 'Frosting', emoji: '🍦' },
-        { id: 'sprinkles', name: 'Sprinkles', emoji: '✨' },
         { id: 'hearts', name: 'Hearts', emoji: '❤️' },
-        { id: 'stars', name: 'Stars', emoji: '⭐' },
+        { id: 'stars', name: 'Stars', emoji: '✨' },
         { id: 'cherries', name: 'Cherries', emoji: '🍒' }
       ],
-      selectedDecoration: 'frosting',
+      selectedDecoration: 'sprinkles',
       decorations: [],
       mouseDecoratingMode: true,
       decorationPreview: null,
@@ -522,7 +522,7 @@ export default {
       this.mixCount = 0;
       this.bakingProgress = 0;
       this.decorations = [];
-      this.selectedDecoration = 'frosting';
+      this.selectedDecoration = 'sprinkles';
       this.mixingParticles = [];
       this.decorationPreview = null;
       this.lastDecorationTime = 0;
