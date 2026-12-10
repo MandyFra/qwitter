@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festive Bow Try-On - Live Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-label {
+            color: white;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:focus {
+            outline: 3px solid rgba(255, 255, 255, 0.5);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #45a049;
+        }
+
+        .btn-primary.disabled {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-primary.disabled:hover {
+            background-color: #da190b;
+        }
+
+        select {
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            border: 2px solid white;
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            background-color: white;
+        }
+
+        select:focus {
+            outline: 3px solid rgba(255, 255, 255, 0.5);
+            outline-offset: 2px;
+        }
+
+        .camera-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .camera-container.active {
+            display: block;
+        }
+
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 75%;
+            background: #000;
+        }
+
+        video,
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        canvas {
+            z-index: 10;
+        }
+
+        .status-message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1rem;
+            z-index: 20;
+            text-align: center;
+            display: none;
+        }
+
+        .status-message.active {
+            display: block;
+        }
+
+        .info-section {
+            margin-top: 30px;
+            display: block;
+        }
+
+        .info-section.hidden {
+            display: none;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .info-list {
+            list-style: none;
+            padding-left: 0;
+            color: #333;
+        }
+
+        .info-list li {
+            margin-bottom: 10px;
+            line-height: 1.6;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .controls-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            button,
+            select {
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎀 Festive Bow Try-On</h1>
+            <p>Enable your camera to see yourself with a festive bow!</p>
+        </div>
+
+        <div class="controls-section">
+            <div class="control-group">
+                <button id="cameraToggle" class="btn-primary" aria-label="Toggle camera on or off">
+                    <span>📹</span>
+                    <span id="cameraButtonText">Enable Camera</span>
+                </button>
+            </div>
+
+            <div class="control-group" id="bowStyleGroup" style="display: none;">
+                <label for="bowStyle" class="control-label">Bow Style:</label>
+                <select id="bowStyle" aria-label="Select bow style">
+                    <option value="classic">Classic Bow</option>
+                    <option value="fluffy">Fluffy Bow</option>
+                    <option value="ribbon">Ribbon Bow</option>
+                </select>
+            </div>
+
+            <div class="control-group" id="bowColorGroup" style="display: none;">
+                <label for="bowColor" class="control-label">Bow Color:</label>
+                <select id="bowColor" aria-label="Select bow color">
+                    <option value="red">Red</option>
+                    <option value="green">Green</option>
+                    <option value="gold">Gold</option>
+                    <option value="silver">Silver</option>
+                    <option value="pink">Pink</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="camera-container" id="cameraContainer">
+            <div class="video-wrapper">
+                <video id="videoElement" autoplay playsinline muted aria-label="Camera feed with bow overlay"></video>
+                <canvas id="canvasElement" aria-hidden="true"></canvas>
+                <div class="status-message" id="statusMessage" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+
+        <div class="info-section" id="infoSection">
+            <div class="info-card">
+                <h2>How to Use</h2>
+                <ol class="info-list">
+                    <li>Click "Enable Camera" to start the camera</li>
+                    <li>Allow camera access when prompted by your browser</li>
+                    <li>Your face will be detected automatically</li>
+                    <li>A festive bow will appear on your head</li>
+                    <li>Switch between different bow styles and colors</li>
+                    <li>Click "Disable Camera" to stop</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script>
+        class BowTryOn {
+            constructor() {
+                this.cameraEnabled = false;
+                this.stream = null;
+                this.detectionInterval = null;
+                this.faceDetectionReady = false;
+                this.selectedBowStyle = 'classic';
+                this.selectedBowColor = 'red';
+
+                this.videoElement = document.getElementById('videoElement');
+                this.canvasElement = document.getElementById('canvasElement');
+                this.cameraToggle = document.getElementById('cameraToggle');
+                this.statusMessage = document.getElementById('statusMessage');
+                this.cameraContainer = document.getElementById('cameraContainer');
+                this.infoSection = document.getElementById('infoSection');
+                this.bowStyleSelect = document.getElementById('bowStyle');
+                this.bowColorSelect = document.getElementById('bowColor');
+                this.bowStyleGroup = document.getElementById('bowStyleGroup');
+                this.bowColorGroup = document.getElementById('bowColorGroup');
+
+                this.setupEventListeners();
+            }
+
+            setupEventListeners() {
+                this.cameraToggle.addEventListener('click', () => this.toggleCamera());
+                this.bowStyleSelect.addEventListener('change', (e) => {
+                    this.selectedBowStyle = e.target.value;
+                });
+                this.bowColorSelect.addEventListener('change', (e) => {
+                    this.selectedBowColor = e.target.value;
+                });
+            }
+
+            async toggleCamera() {
+                if (this.cameraEnabled) {
+                    this.disableCamera();
+                } else {
+                    await this.enableCamera();
+                }
+            }
+
+            async enableCamera() {
+                try {
+                    this.setStatus('Requesting camera access...');
+
+                    this.stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            facingMode: 'user'
+                        },
+                        audio: false
+                    });
+
+                    this.cameraEnabled = true;
+                    this.cameraToggle.classList.add('disabled');
+                    this.cameraToggle.innerHTML = '<span>📹</span><span id="cameraButtonText">Disable Camera</span>';
+                    this.cameraContainer.classList.add('active');
+                    this.infoSection.classList.add('hidden');
+                    this.bowStyleGroup.style.display = 'flex';
+                    this.bowColorGroup.style.display = 'flex';
+
+                    this.videoElement.srcObject = this.stream;
+
+                    await new Promise(resolve => {
+                        this.videoElement.onloadedmetadata = () => {
+                            this.videoElement.play();
+                            resolve();
+                        };
+                    });
+
+                    this.setStatus('Loading face detection...');
+                    await this.loadFaceDetection();
+
+                    this.setStatus('');
+                    this.startDetection();
+                } catch (error) {
+                    console.error('Error accessing camera:', error);
+                    this.setStatus('Error: Could not access camera. Please check permissions.');
+                    this.cameraEnabled = false;
+                }
+            }
+
+            disableCamera() {
+                this.cameraEnabled = false;
+                this.setStatus('');
+
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                    this.stream = null;
+                }
+
+                if (this.detectionInterval) {
+                    clearInterval(this.detectionInterval);
+                    this.detectionInterval = null;
+                }
+
+                this.videoElement.srcObject = null;
+                const ctx = this.canvasElement.getContext('2d');
+                ctx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+
+                this.cameraToggle.classList.remove('disabled');
+                this.cameraToggle.innerHTML = '<span>📹</span><span id="cameraButtonText">Enable Camera</span>';
+                this.cameraContainer.classList.remove('active');
+                this.infoSection.classList.remove('hidden');
+                this.bowStyleGroup.style.display = 'none';
+                this.bowColorGroup.style.display = 'none';
+            }
+
+            setStatus(message) {
+                this.statusMessage.textContent = message;
+                if (message) {
+                    this.statusMessage.classList.add('active');
+                } else {
+                    this.statusMessage.classList.remove('active');
+                }
+            }
+
+            async loadFaceDetection() {
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights/';
+                await Promise.all([
+                    faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+                    faceapi.nets.faceLandmarks68.loadFromUri(MODEL_URL)
+                ]);
+                this.faceDetectionReady = true;
+            }
+
+            startDetection() {
+                this.canvasElement.width = this.videoElement.videoWidth;
+                this.canvasElement.height = this.videoElement.videoHeight;
+
+                this.detectionInterval = setInterval(async () => {
+                    if (!this.faceDetectionReady || !this.videoElement.srcObject) return;
+
+                    try {
+                        const detections = await faceapi
+                            .detectAllFaces(this.videoElement, new faceapi.TinyFaceDetectorOptions())
+                            .withFaceLandmarks();
+
+                        const ctx = this.canvasElement.getContext('2d');
+                        ctx.clearRect(0, 0, this.canvasElement.width, this.canvasElement.height);
+
+                        detections.forEach(detection => {
+                            this.drawBow(ctx, detection);
+                        });
+                    } catch (error) {
+                        console.error('Error detecting faces:', error);
+                    }
+                }, 100);
+            }
+
+            drawBow(ctx, detection) {
+                const landmarks = detection.landmarks.positions;
+
+                const leftEye = landmarks[36];
+                const rightEye = landmarks[45];
+                const eyeDistance = rightEye.x - leftEye.x;
+                const eyeCenterX = (leftEye.x + rightEye.x) / 2;
+                const eyeCenterY = (leftEye.y + rightEye.y) / 2;
+
+                const bowX = eyeCenterX;
+                const bowY = eyeCenterY - eyeDistance * 0.8;
+                const bowSize = eyeDistance * 0.6;
+
+                const color = this.getBowColor();
+
+                if (this.selectedBowStyle === 'classic') {
+                    this.drawClassicBow(ctx, bowX, bowY, bowSize, color);
+                } else if (this.selectedBowStyle === 'fluffy') {
+                    this.drawFluffyBow(ctx, bowX, bowY, bowSize, color);
+                } else if (this.selectedBowStyle === 'ribbon') {
+                    this.drawRibbonBow(ctx, bowX, bowY, bowSize, color);
+                }
+            }
+
+            drawClassicBow(ctx, x, y, size, color) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.strokeStyle = this.getDarkerColor(color);
+                ctx.lineWidth = 2;
+
+                // Left loop
+                ctx.beginPath();
+                ctx.ellipse(x - size * 0.4, y, size * 0.35, size * 0.5, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Right loop
+                ctx.beginPath();
+                ctx.ellipse(x + size * 0.4, y, size * 0.35, size * 0.5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Center knot
+                ctx.fillStyle = this.getDarkerColor(color);
+                ctx.beginPath();
+                ctx.ellipse(x, y, size * 0.2, size * 0.3, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            drawFluffyBow(ctx, x, y, size, color) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.strokeStyle = this.getDarkerColor(color);
+                ctx.lineWidth = 1.5;
+
+                // Draw fluffy circles for left side
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x - size * 0.5, y - size * 0.15 + i * size * 0.2, size * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Draw fluffy circles for right side
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(x + size * 0.5, y - size * 0.15 + i * size * 0.2, size * 0.25, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Center knot
+                ctx.fillStyle = this.getDarkerColor(color);
+                ctx.beginPath();
+                ctx.arc(x, y, size * 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            drawRibbonBow(ctx, x, y, size, color) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.strokeStyle = this.getDarkerColor(color);
+                ctx.lineWidth = 2;
+
+                // Left ribbon tail
+                ctx.beginPath();
+                ctx.moveTo(x - size * 0.15, y + size * 0.1);
+                ctx.lineTo(x - size * 0.4, y + size * 0.6);
+                ctx.lineTo(x - size * 0.3, y + size * 0.65);
+                ctx.lineTo(x - size * 0.05, y + size * 0.15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Right ribbon tail
+                ctx.beginPath();
+                ctx.moveTo(x + size * 0.15, y + size * 0.1);
+                ctx.lineTo(x + size * 0.4, y + size * 0.6);
+                ctx.lineTo(x + size * 0.3, y + size * 0.65);
+                ctx.lineTo(x + size * 0.05, y + size * 0.15);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Left loop
+                ctx.beginPath();
+                ctx.ellipse(x - size * 0.35, y - size * 0.1, size * 0.3, size * 0.4, -0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Right loop
+                ctx.beginPath();
+                ctx.ellipse(x + size * 0.35, y - size * 0.1, size * 0.3, size * 0.4, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Center knot
+                ctx.fillStyle = this.getDarkerColor(color);
+                ctx.beginPath();
+                ctx.ellipse(x, y, size * 0.2, size * 0.25, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            getBowColor() {
+                const colorMap = {
+                    red: '#DC143C',
+                    green: '#228B22',
+                    gold: '#FFD700',
+                    silver: '#C0C0C0',
+                    pink: '#FF69B4'
+                };
+                return colorMap[this.selectedBowColor] || '#DC143C';
+            }
+
+            getDarkerColor(color) {
+                const colorMap = {
+                    '#DC143C': '#8B0000',
+                    '#228B22': '#0B5F0B',
+                    '#FFD700': '#B8860B',
+                    '#C0C0C0': '#808080',
+                    '#FF69B4': '#C71585'
+                };
+                return colorMap[color] || '#000000';
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new BowTryOn();
+        });
+    </script>
+</body>
+</html>
