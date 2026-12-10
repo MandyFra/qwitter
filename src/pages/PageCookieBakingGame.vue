@@ -154,6 +154,29 @@
         <p class="stage-description">Add star sprinkles and toppings to your sugar cookie! Move your mouse over it to decorate.</p>
 
         <div class="decorating-container">
+          <div class="color-picker-section">
+            <div class="color-picker-group">
+              <label for="sprinkle-color">Sprinkle Color:</label>
+              <input
+                id="sprinkle-color"
+                type="color"
+                v-model="sprinkleColor"
+                aria-label="Choose sprinkle color"
+              />
+              <span class="color-preview" :style="{ backgroundColor: sprinkleColor }"></span>
+            </div>
+            <div class="color-picker-group">
+              <label for="icing-color">Icing Color:</label>
+              <input
+                id="icing-color"
+                type="color"
+                v-model="icingColor"
+                aria-label="Choose icing color"
+              />
+              <span class="color-preview" :style="{ backgroundColor: icingColor }"></span>
+            </div>
+          </div>
+
           <div class="decoration-canvas">
             <div
               class="cookie-canvas"
@@ -171,14 +194,14 @@
                 v-for="(deco, index) in decorations"
                 :key="index"
                 class="decoration"
-                :style="{ left: deco.x + '%', top: deco.y + '%' }"
+                :style="{ left: deco.x + '%', top: deco.y + '%', color: deco.color }"
               >
                 {{ deco.emoji }}
               </div>
               <div
                 v-if="decorationPreview"
                 class="decoration-preview"
-                :style="{ left: decorationPreview.x + '%', top: decorationPreview.y + '%' }"
+                :style="{ left: decorationPreview.x + '%', top: decorationPreview.y + '%', color: decorationPreview.color }"
               >
                 {{ decorationPreview.emoji }}
               </div>
@@ -317,7 +340,9 @@ export default {
       mouseDecoratingMode: true,
       decorationPreview: null,
       lastDecorationTime: 0,
-      decorationThrottle: 100 // milliseconds between decorations
+      decorationThrottle: 100, // milliseconds between decorations
+      sprinkleColor: '#FFD700', // Gold
+      icingColor: '#FF69B4' // Hot pink
     };
   },
   computed: {
@@ -476,11 +501,15 @@ export default {
       const x = ((event.clientX - rect.left) / rect.width) * 100;
       const y = ((event.clientY - rect.top) / rect.height) * 100;
       
+      // Determine color based on selected decoration
+      let color = this.selectedDecoration === 'sprinkles' ? this.sprinkleColor : this.icingColor;
+      
       // Show preview
       this.decorationPreview = {
         x: x,
         y: y,
-        emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji
+        emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji,
+        color: color
       };
       
       // Add decoration with throttling
@@ -490,7 +519,8 @@ export default {
           this.decorations.push({
             x: x + (Math.random() - 0.5) * 8,
             y: y + (Math.random() - 0.5) * 8,
-            emoji: this.decorationPreview.emoji
+            emoji: this.decorationPreview.emoji,
+            color: color
           });
           this.lastDecorationTime = now;
         }
@@ -503,10 +533,12 @@ export default {
     
     addDecoration() {
       if (this.decorations.length < 30) {
+        let color = this.selectedDecoration === 'sprinkles' ? this.sprinkleColor : this.icingColor;
         this.decorations.push({
           x: Math.random() * 80 + 10,
           y: Math.random() * 80 + 10,
-          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji
+          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji,
+          color: color
         });
       }
     },
@@ -527,6 +559,8 @@ export default {
       this.decorationPreview = null;
       this.lastDecorationTime = 0;
       this.mouseDecoratingMode = true;
+      this.sprinkleColor = '#FFD700';
+      this.icingColor = '#FF69B4';
     }
   }
 };
@@ -900,6 +934,54 @@ export default {
   align-items: center;
   gap: 30px;
   margin-bottom: 30px;
+}
+
+.color-picker-section {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.color-picker-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  label {
+    font-weight: bold;
+    color: #19547b;
+    white-space: nowrap;
+  }
+
+  input[type="color"] {
+    width: 50px;
+    height: 50px;
+    border: 3px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #ffd89b;
+      box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.color-preview {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #999;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .decoration-canvas {
