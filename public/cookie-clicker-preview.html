@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎄 North Pole Cookie Clicker 🎄</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0e8f8 100%);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .cookie-clicker-page {
+            min-height: 100vh;
+        }
+
+        .cookie-header {
+            background: linear-gradient(135deg, #2c5282 0%, #1a365d 100%);
+            color: white;
+            padding: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-text h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-text p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .new-game-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3);
+        }
+
+        .new-game-btn:active {
+            transform: scale(0.98);
+        }
+
+        .new-game-btn:focus {
+            outline: 2px solid white;
+            outline-offset: 2px;
+        }
+
+        .separator {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .main-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .cookie-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cookie-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8f0f8 100%);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px solid #e0e8f0;
+        }
+
+        .stat-label {
+            font-size: 0.875rem;
+            color: #666;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c5282;
+        }
+
+        .cookie-button-container {
+            position: relative;
+            margin: 2rem 0;
+        }
+
+        .cookie-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 4px solid #d4a574;
+            background: linear-gradient(135deg, #f4d03f 0%, #f9e79f 100%);
+            font-size: 100px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 8px 24px rgba(212, 165, 116, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .cookie-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(212, 165, 116, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        .cookie-button:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(212, 165, 116, 0.3), inset 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .cookie-button:focus {
+            outline: 3px solid #2c5282;
+            outline-offset: 4px;
+        }
+
+        .click-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .feedback-text {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c5282;
+            animation: floatUp 0.6s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-60px);
+            }
+        }
+
+        .cookie-info {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: #999;
+        }
+
+        .shop-section {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .shop-section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #1a365d;
+        }
+
+        .shop-description {
+            font-size: 0.875rem;
+            color: #999;
+            margin-bottom: 1.5rem;
+        }
+
+        .shop-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .shop-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #f0f4f8 100%);
+            border: 2px solid #e0e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .shop-item:hover:not(.shop-item-disabled) {
+            border-color: #2c5282;
+            box-shadow: 0 4px 12px rgba(44, 82, 130, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .shop-item.shop-item-disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .shop-item-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .shop-item-emoji {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .shop-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .shop-item-name {
+            font-weight: 600;
+            color: #1a365d;
+            font-size: 0.95rem;
+        }
+
+        .shop-item-description {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 0.25rem;
+        }
+
+        .shop-item-owned {
+            flex-shrink: 0;
+        }
+
+        .owned-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #2c5282;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .shop-item-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .shop-item-cost {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .cost-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .cost-value {
+            font-weight: 700;
+            color: #2c5282;
+        }
+
+        .buy-button {
+            background: linear-gradient(135deg, #2c5282 0%, #1a365d 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1.25rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .buy-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(44, 82, 130, 0.3);
+        }
+
+        .buy-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .buy-button:focus {
+            outline: 2px solid #2c5282;
+            outline-offset: 2px;
+        }
+
+        .buy-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+
+            .cookie-button {
+                width: 150px;
+                height: 150px;
+                font-size: 75px;
+            }
+
+            .shop-items {
+                max-height: none;
+            }
+
+            .cookie-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-text h1 {
+                font-size: 1.5rem;
+            }
+
+            .shop-item-header {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cookie-button:hover {
+                transform: none;
+            }
+
+            .cookie-button:active {
+                transform: none;
+            }
+
+            .buy-button:hover:not(:disabled) {
+                transform: none;
+            }
+
+            .buy-button:active:not(:disabled) {
+                transform: none;
+            }
+
+            .feedback-text {
+                animation: none;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cookie-clicker-page">
+        <!-- Header -->
+        <header class="cookie-header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>🎄 North Pole Cookie Clicker 🎄</h1>
+                    <p>Help Santa's elves bake cookies for Christmas!</p>
+                </div>
+                <button class="new-game-btn" onclick="resetGame()" aria-label="Start a new game and reset all progress">
+                    ↻ New Game
+                </button>
+            </div>
+        </header>
+
+        <div class="separator"></div>
+
+        <!-- Main Game Area -->
+        <div class="main-content">
+            <!-- Left: Cookie Clicker Section -->
+            <div class="cookie-section">
+                <!-- Cookie Counter -->
+                <div class="cookie-stats">
+                    <div class="stat-box">
+                        <div class="stat-label">Total Cookies</div>
+                        <div class="stat-value" id="totalCookies">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Cookies Per Second</div>
+                        <div class="stat-value" id="cpsDisplay">0</div>
+                    </div>
+                </div>
+
+                <!-- Large Cookie Button -->
+                <div class="cookie-button-container">
+                    <button
+                        class="cookie-button"
+                        onclick="clickCookie()"
+                        aria-label="Click the cookie to earn cookies"
+                        title="Click to earn cookies"
+                    >
+                        🍪
+                    </button>
+                    <div class="click-feedback" id="clickFeedback" style="display: none;">
+                        <span class="feedback-text" id="feedbackText">+1</span>
+                    </div>
+                </div>
+
+                <!-- Click Info -->
+                <p class="cookie-info">
+                    Each click earns <span id="cookieValue">1</span> cookies
+                </p>
+            </div>
+
+            <!-- Right: Shop Section -->
+            <div class="shop-section">
+                <h2>🎁 Santa's Shop</h2>
+                <p class="shop-description">Purchase upgrades and buildings to earn cookies faster!</p>
+
+                <!-- Shop Items -->
+                <div class="shop-items" id="shopItems"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            cookies: 0,
+            cookieValue: 1,
+            cookiesPerSecond: 0,
+            shopItems: [
+                {
+                    id: 'elf',
+                    name: 'Elf Helper',
+                    emoji: '🧝',
+                    description: 'An elf that bakes cookies',
+                    cost: 10,
+                    owned: 0,
+                    cookiesPerSecond: 0.1
+                },
+                {
+                    id: 'reindeer',
+                    name: 'Reindeer',
+                    emoji: '🦌',
+                    description: 'Delivers cookies faster',
+                    cost: 100,
+                    owned: 0,
+                    cookiesPerSecond: 1
+                },
+                {
+                    id: 'snowman',
+                    name: 'Snowman',
+                    emoji: '⛄',
+                    description: 'Spreads holiday cheer and cookies',
+                    cost: 500,
+                    owned: 0,
+                    cookiesPerSecond: 5
+                },
+                {
+                    id: 'sleigh',
+                    name: 'Magic Sleigh',
+                    emoji: '🛷',
+                    description: 'Magical cookie production',
+                    cost: 2000,
+                    owned: 0,
+                    cookiesPerSecond: 20
+                },
+                {
+                    id: 'northpole',
+                    name: 'North Pole Factory',
+                    emoji: '🏭',
+                    description: 'Industrial-scale cookie production',
+                    cost: 10000,
+                    owned: 0,
+                    cookiesPerSecond: 100
+                },
+                {
+                    id: 'santa',
+                    name: 'Santa Himself',
+                    emoji: '🎅',
+                    description: 'The big guy bakes cookies personally',
+                    cost: 50000,
+                    owned: 0,
+                    cookiesPerSecond: 500
+                }
+            ]
+        };
+
+        // Initialize game
+        function initGame() {
+            loadGame();
+            renderShop();
+            updateDisplay();
+            startGameLoop();
+        }
+
+        // Click cookie
+        function clickCookie() {
+            gameState.cookies += gameState.cookieValue;
+            showClickFeedback();
+            saveGame();
+            updateDisplay();
+        }
+
+        // Show click feedback animation
+        function showClickFeedback() {
+            const feedback = document.getElementById('clickFeedback');
+            const feedbackText = document.getElementById('feedbackText');
+            feedbackText.textContent = '+' + formatNumber(gameState.cookieValue);
+            feedback.style.display = 'block';
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 600);
+        }
+
+        // Buy item from shop
+        function buyItem(itemId) {
+            const item = gameState.shopItems.find(i => i.id === itemId);
+            if (item && gameState.cookies >= item.cost) {
+                gameState.cookies -= item.cost;
+                item.owned += 1;
+                updateCookiesPerSecond();
+                saveGame();
+                updateDisplay();
+                renderShop();
+            }
+        }
+
+        // Update cookies per second
+        function updateCookiesPerSecond() {
+            gameState.cookiesPerSecond = gameState.shopItems.reduce((total, item) => {
+                return total + (item.owned * item.cookiesPerSecond);
+            }, 0);
+        }
+
+        // Game loop - auto-generate cookies
+        function gameLoop() {
+            const deltaTime = 0.1; // 100ms intervals
+            const cookiesEarned = gameState.cookiesPerSecond * deltaTime;
+            gameState.cookies += cookiesEarned;
+            updateDisplay();
+        }
+
+        // Start game loop
+        function startGameLoop() {
+            setInterval(gameLoop, 100);
+        }
+
+        // Format numbers with abbreviations
+        function formatNumber(num) {
+            if (num >= 1e9) {
+                return (num / 1e9).toFixed(2) + 'B';
+            } else if (num >= 1e6) {
+                return (num / 1e6).toFixed(2) + 'M';
+            } else if (num >= 1e3) {
+                return (num / 1e3).toFixed(2) + 'K';
+            }
+            return Math.floor(num).toString();
+        }
+
+        // Update display
+        function updateDisplay() {
+            document.getElementById('totalCookies').textContent = formatNumber(gameState.cookies);
+            document.getElementById('cpsDisplay').textContent = formatNumber(gameState.cookiesPerSecond);
+            document.getElementById('cookieValue').textContent = gameState.cookieValue;
+            renderShop();
+        }
+
+        // Render shop items
+        function renderShop() {
+            const shopItemsContainer = document.getElementById('shopItems');
+            shopItemsContainer.innerHTML = gameState.shopItems.map(item => {
+                const canAfford = gameState.cookies >= item.cost;
+                return `
+                    <div class="shop-item ${!canAfford ? 'shop-item-disabled' : ''}">
+                        <div class="shop-item-header">
+                            <span class="shop-item-emoji">${item.emoji}</span>
+                            <div class="shop-item-info">
+                                <div class="shop-item-name">${item.name}</div>
+                                <div class="shop-item-description">${item.description}</div>
+                            </div>
+                            ${item.owned > 0 ? `<div class="shop-item-owned"><span class="owned-badge">${item.owned}</span></div>` : ''}
+                        </div>
+                        <div class="shop-item-footer">
+                            <div class="shop-item-cost">
+                                <span class="cost-label">Cost:</span>
+                                <span class="cost-value">${formatNumber(item.cost)}</span>
+                            </div>
+                            <button
+                                class="buy-button"
+                                onclick="buyItem('${item.id}')"
+                                ${!canAfford ? 'disabled' : ''}
+                                aria-label="Buy ${item.name} for ${formatNumber(item.cost)} cookies. You own ${item.owned}."
+                            >
+                                Buy
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Save game to localStorage
+        function saveGame() {
+            localStorage.setItem('cookieClickerGame', JSON.stringify(gameState));
+        }
+
+        // Load game from localStorage
+        function loadGame() {
+            const saved = localStorage.getItem('cookieClickerGame');
+            if (saved) {
+                try {
+                    const loadedState = JSON.parse(saved);
+                    gameState.cookies = loadedState.cookies || 0;
+                    if (loadedState.shopItems) {
+                        loadedState.shopItems.forEach(savedItem => {
+                            const item = gameState.shopItems.find(i => i.id === savedItem.id);
+                            if (item) {
+                                item.owned = savedItem.owned;
+                            }
+                        });
+                    }
+                    updateCookiesPerSecond();
+                } catch (e) {
+                    console.error('Error loading game state:', e);
+                }
+            }
+        }
+
+        // Reset game
+        function resetGame() {
+            if (confirm('Are you sure you want to start a new game? All progress will be lost.')) {
+                gameState.cookies = 0;
+                gameState.cookieValue = 1;
+                gameState.cookiesPerSecond = 0;
+                gameState.shopItems.forEach(item => {
+                    item.owned = 0;
+                });
+                localStorage.removeItem('cookieClickerGame');
+                updateDisplay();
+            }
+        }
+
+        // Start the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
