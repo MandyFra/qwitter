@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍪 Cookie Baking Adventure</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #ffd89b 0%, #19547b 100%);
+      min-height: 100vh;
+      padding: 30px 20px;
+      overflow-y: auto;
+    }
+
+    .page-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .page-header p {
+      font-size: 1.1em;
+      opacity: 0.95;
+    }
+
+    .game-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      min-height: 600px;
+    }
+
+    .stage-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .stage-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .stage-dot.active {
+      background: #ffd89b;
+      width: 16px;
+      height: 16px;
+      box-shadow: 0 0 10px rgba(255, 216, 155, 0.5);
+    }
+
+    .stage-dot.completed {
+      background: #4caf50;
+    }
+
+    .stage-section {
+      animation: fadeIn 0.5s ease-out;
+      display: none;
+    }
+
+    .stage-section.active {
+      display: block;
+    }
+
+    .stage-section h2 {
+      color: #19547b;
+      font-size: 1.8em;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .stage-description {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 1.05em;
+    }
+
+    /* Stage 1: Ingredients */
+    .ingredients-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .ingredient-card {
+      background: #f8f9fa;
+      border: 3px solid #e0e0e0;
+      border-radius: 15px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      min-height: 140px;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 1em;
+    }
+
+    .ingredient-card:hover {
+      border-color: #ffd89b;
+      background: #fffbf0;
+      transform: translateY(-5px);
+    }
+
+    .ingredient-card:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 2px;
+    }
+
+    .ingredient-card.selected {
+      background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%);
+      border-color: #ff9800;
+      color: white;
+      box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+    }
+
+    .ingredient-emoji {
+      font-size: 2.5em;
+    }
+
+    .ingredient-name {
+      font-weight: bold;
+      font-size: 1em;
+    }
+
+    .ingredient-description {
+      font-size: 0.85em;
+      opacity: 0.8;
+    }
+
+    .selected-ingredients {
+      text-align: center;
+      margin-bottom: 20px;
+      min-height: 30px;
+    }
+
+    .hint {
+      color: #999;
+      font-style: italic;
+    }
+
+    .selected-count {
+      color: #4caf50;
+      font-weight: bold;
+    }
+
+    /* Stage 2: Mixing */
+    .mixing-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .mixing-bowl {
+      width: 250px;
+      height: 250px;
+      position: relative;
+      cursor: pointer;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f5deb3 0%, #daa520 100%);
+      box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.2), 0 10px 30px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .mixing-bowl:hover {
+      transform: scale(1.05);
+    }
+
+    .mixing-bowl:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 4px;
+    }
+
+    .bowl-content {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .particle {
+      position: absolute;
+      font-size: 1.5em;
+      animation: float 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .bowl-shape {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 3px solid rgba(0, 0, 0, 0.1);
+      pointer-events: none;
+    }
+
+    .mixing-progress {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .progress-label {
+      text-align: center;
+      font-weight: bold;
+      color: #19547b;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 20px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid #19547b;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd89b 0%, #ff9800 100%);
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      margin-top: 10px;
+      color: #666;
+      font-weight: bold;
+    }
+
+    /* Stage 3: Baking */
+    .baking-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .oven {
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(135deg, #333 0%, #555 100%);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 2px 5px rgba(255, 255, 255, 0.1);
+      position: relative;
+    }
+
+    .oven-window {
+      width: 100%;
+      height: 180px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .baking-cookies {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      font-size: 3em;
+      animation: bake 1s ease-in-out infinite;
+    }
+
+    .baking-cookies.done {
+      animation: none;
+    }
+
+    .cookie {
+      display: inline-block;
+    }
+
+    .oven-glow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle, rgba(255, 152, 0, 0.3) 0%, transparent 70%);
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .oven-door {
+      width: 100%;
+      height: 80px;
+      background: linear-gradient(135deg, #444 0%, #222 100%);
+      border-radius: 0 0 10px 10px;
+      margin-top: 10px;
+      border: 2px solid #111;
+      position: relative;
+    }
+
+    .oven-door::after {
+      content: '';
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: #666;
+      border-radius: 50%;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .baking-complete {
+      text-align: center;
+      font-size: 1.3em;
+      color: #ff9800;
+      font-weight: bold;
+      animation: pulse 0.6s ease-in-out;
+    }
+
+    /* Stage 4: Decorating */
+    .decorating-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .decoration-canvas {
+      width: 280px;
+      height: 280px;
+      background: linear-gradient(135deg, #f5deb3 0%, #daa520 100%);
+      border-radius: 50%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .decoration-canvas:hover {
+      transform: scale(1.05);
+    }
+
+    .decoration-canvas:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 4px;
+    }
+
+    .cookie-canvas {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .cookie-base {
+      font-size: 5em;
+      z-index: 1;
+    }
+
+    .decoration {
+      position: absolute;
+      font-size: 1.5em;
+      animation: popIn 0.4s ease-out;
+      pointer-events: none;
+    }
+
+    .decoration-options {
+      width: 100%;
+      text-align: center;
+    }
+
+    .decoration-label {
+      font-weight: bold;
+      color: #19547b;
+      margin-bottom: 15px;
+    }
+
+    .decoration-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .decoration-option {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid #e0e0e0;
+      background: white;
+      font-size: 1.5em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+    }
+
+    .decoration-option:hover {
+      border-color: #ffd89b;
+      transform: scale(1.1);
+    }
+
+    .decoration-option:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 2px;
+    }
+
+    .decoration-option.active {
+      background: linear-gradient(135deg, #ffd89b 0%, #ffb347 100%);
+      border-color: #ff9800;
+      box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+    }
+
+    .decoration-count {
+      margin-top: 15px;
+      color: #666;
+      font-weight: bold;
+    }
+
+    /* Completion Screen */
+    .completion-section {
+      text-align: center;
+    }
+
+    .completion-section h2 {
+      font-size: 2.2em;
+      color: #ff9800;
+      margin-bottom: 30px;
+    }
+
+    .final-cookie {
+      margin-bottom: 40px;
+    }
+
+    .cookie-display {
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, #f5deb3 0%, #daa520 100%);
+      border-radius: 50%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      margin: 0 auto;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spin 3s linear infinite;
+    }
+
+    .cookie-base-large {
+      font-size: 8em;
+      z-index: 1;
+    }
+
+    .decoration-large {
+      position: absolute;
+      font-size: 2em;
+      pointer-events: none;
+    }
+
+    .completion-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .stat {
+      background: #f8f9fa;
+      padding: 20px;
+      border-radius: 12px;
+      border: 2px solid #e0e0e0;
+    }
+
+    .stat-label {
+      display: block;
+      color: #666;
+      font-size: 0.9em;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      display: block;
+      color: #ff9800;
+      font-size: 1.8em;
+      font-weight: bold;
+    }
+
+    .completion-message {
+      margin-bottom: 30px;
+      color: #666;
+      font-size: 1.05em;
+    }
+
+    /* Common Buttons */
+    .next-button {
+      background: linear-gradient(135deg, #ffd89b 0%, #ff9800 100%);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      box-shadow: 0 8px 20px rgba(255, 152, 0, 0.3);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .next-button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(255, 152, 0, 0.4);
+    }
+
+    .next-button:active:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .next-button:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 2px;
+    }
+
+    .next-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.5);
+      }
+    }
+
+    @keyframes bake {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotateZ(0deg);
+      }
+      to {
+        transform: rotateZ(360deg);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .ingredients-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .page-header h1 {
+        font-size: 1.8em;
+      }
+
+      .game-container {
+        padding: 20px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .mixing-bowl:hover {
+        transform: none;
+      }
+
+      .decoration-canvas:hover {
+        transform: none;
+      }
+
+      .ingredient-card:hover {
+        transform: none;
+      }
+
+      .next-button:hover:not(:disabled) {
+        transform: none;
+      }
+
+      .decoration-option:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-header">
+    <h1>🍪 Cookie Baking Adventure</h1>
+    <p>Create your perfect cookie through four delicious stages!</p>
+  </div>
+
+  <div class="game-container">
+    <!-- Stage Indicator -->
+    <div class="stage-indicator" id="stageIndicator"></div>
+
+    <!-- Stage 1: Ingredient Selection -->
+    <section class="stage-section active" id="stage0">
+      <h2>Stage 1: Select Your Ingredients</h2>
+      <p class="stage-description">Click on ingredients to add them to your bowl!</p>
+      
+      <div class="ingredients-grid" id="ingredientsGrid"></div>
+
+      <div class="selected-ingredients" id="selectedStatus">
+        <p class="hint">Select at least 3 ingredients to continue</p>
+      </div>
+
+      <button class="next-button" id="nextBtn0" disabled>Mix It Up! →</button>
+    </section>
+
+    <!-- Stage 2: Mixing -->
+    <section class="stage-section" id="stage1">
+      <h2>Stage 2: Mix Your Ingredients</h2>
+      <p class="stage-description">Click and drag in the bowl to mix! Mix <span id="mixTarget">20</span> times to continue.</p>
+
+      <div class="mixing-container">
+        <div class="mixing-bowl" id="mixingBowl" tabindex="0" role="button" aria-label="Mixing bowl - click or drag to mix ingredients">
+          <div class="bowl-content" id="bowlContent"></div>
+          <div class="bowl-shape"></div>
+        </div>
+
+        <div class="mixing-progress">
+          <div class="progress-label">Mixing Progress</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="mixingProgressFill"></div>
+          </div>
+          <div class="progress-text"><span id="mixCount">0</span> / <span id="mixTarget2">20</span></div>
+        </div>
+      </div>
+
+      <button class="next-button" id="nextBtn1" disabled>Into the Oven! →</button>
+    </section>
+
+    <!-- Stage 3: Baking -->
+    <section class="stage-section" id="stage2">
+      <h2>Stage 3: Bake Your Cookies</h2>
+      <p class="stage-description">Watch your cookies bake to golden perfection!</p>
+
+      <div class="baking-container">
+        <div class="oven">
+          <div class="oven-window">
+            <div class="baking-cookies" id="bakingCookies">
+              <div class="cookie">🍪</div>
+              <div class="cookie">🍪</div>
+              <div class="cookie">🍪</div>
+            </div>
+            <div class="oven-glow" id="ovenGlow"></div>
+          </div>
+          <div class="oven-door"></div>
+        </div>
+
+        <div class="baking-progress">
+          <div class="progress-label">Baking Progress</div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="bakingProgressFill"></div>
+          </div>
+          <div class="progress-text"><span id="bakingPercent">0</span>%</div>
+        </div>
+
+        <div id="bakingComplete" style="display: none;">
+          ✨ Your cookies are ready! ✨
+        </div>
+      </div>
+
+      <button class="next-button" id="nextBtn2" disabled>Decorate! →</button>
+    </section>
+
+    <!-- Stage 4: Decorating -->
+    <section class="stage-section" id="stage3">
+      <h2>Stage 4: Decorate Your Cookies</h2>
+      <p class="stage-description">Click on the cookie to add frosting and toppings!</p>
+
+      <div class="decorating-container">
+        <div class="decoration-canvas">
+          <div class="cookie-canvas" id="cookieCanvas" tabindex="0" role="button" aria-label="Cookie canvas - click to add decorations">
+            <div class="cookie-base">🍪</div>
+            <div id="decorationsContainer"></div>
+          </div>
+        </div>
+
+        <div class="decoration-options">
+          <div class="decoration-label">Choose Decorations:</div>
+          <div class="decoration-buttons" id="decorationButtons"></div>
+        </div>
+
+        <div class="decoration-count" id="decorationCount">Decorations added: 0</div>
+      </div>
+
+      <button class="next-button" id="nextBtn3">Finish! 🎉</button>
+    </section>
+
+    <!-- Completion Screen -->
+    <section class="stage-section" id="stage4">
+      <h2>🎉 Your Cookie is Complete! 🎉</h2>
+      
+      <div class="final-cookie">
+        <div class="cookie-display">
+          <div class="cookie-base-large">🍪</div>
+          <div id="finalDecorations"></div>
+        </div>
+      </div>
+
+      <div class="completion-stats">
+        <div class="stat">
+          <span class="stat-label">Ingredients Used:</span>
+          <span class="stat-value" id="ingredientsStat">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Mixing Effort:</span>
+          <span class="stat-value" id="mixingStat">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Decorations:</span>
+          <span class="stat-value" id="decorationsStat">0</span>
+        </div>
+      </div>
+
+      <div class="completion-message">
+        <p>You created an amazing cookie! Share your creation or bake another one.</p>
+      </div>
+
+      <button class="next-button" id="resetBtn">Bake Another Cookie! 🍪</button>
+    </section>
+  </div>
+
+  <script>
+    class CookieBakingGame {
+      constructor() {
+        this.currentStage = 0;
+        this.stages = ['Ingredients', 'Mixing', 'Baking', 'Decorating', 'Complete'];
+        
+        this.ingredients = [
+          { id: 'flour', name: 'Flour', emoji: '🌾', description: 'The base' },
+          { id: 'sugar', name: 'Sugar', emoji: '🍬', description: 'Sweet!' },
+          { id: 'butter', name: 'Butter', emoji: '🧈', description: 'Rich & creamy' },
+          { id: 'eggs', name: 'Eggs', emoji: '🥚', description: 'Binding agent' },
+          { id: 'chocolate', name: 'Chocolate Chips', emoji: '🍫', description: 'Delicious!' },
+          { id: 'vanilla', name: 'Vanilla', emoji: '🌸', description: 'Aromatic' }
+        ];
+        
+        this.selectedIngredients = [];
+        this.mixCount = 0;
+        this.mixingTarget = 20;
+        this.bakingProgress = 0;
+        this.bakingInterval = null;
+        
+        this.decorationOptions = [
+          { id: 'frosting', name: 'Frosting', emoji: '🍦' },
+          { id: 'sprinkles', name: 'Sprinkles', emoji: '✨' },
+          { id: 'hearts', name: 'Hearts', emoji: '❤️' },
+          { id: 'stars', name: 'Stars', emoji: '⭐' },
+          { id: 'cherries', name: 'Cherries', emoji: '🍒' }
+        ];
+        
+        this.selectedDecoration = 'frosting';
+        this.decorations = [];
+        
+        this.init();
+      }
+      
+      init() {
+        this.renderStageIndicator();
+        this.renderIngredients();
+        this.renderDecorationOptions();
+        this.attachEventListeners();
+      }
+      
+      renderStageIndicator() {
+        const indicator = document.getElementById('stageIndicator');
+        indicator.innerHTML = this.stages.map((stage, index) => 
+          `<div class="stage-dot ${index === 0 ? 'active' : ''}" data-stage="${index}"></div>`
+        ).join('');
+      }
+      
+      renderIngredients() {
+        const grid = document.getElementById('ingredientsGrid');
+        grid.innerHTML = this.ingredients.map(ingredient => `
+          <button class="ingredient-card" data-id="${ingredient.id}" aria-pressed="false">
+            <div class="ingredient-emoji">${ingredient.emoji}</div>
+            <div class="ingredient-name">${ingredient.name}</div>
+            <div class="ingredient-description">${ingredient.description}</div>
+          </button>
+        `).join('');
+        
+        grid.querySelectorAll('.ingredient-card').forEach(card => {
+          card.addEventListener('click', () => this.toggleIngredient(card.dataset.id, card));
+        });
+      }
+      
+      renderDecorationOptions() {
+        const buttons = document.getElementById('decorationButtons');
+        buttons.innerHTML = this.decorationOptions.map(option => `
+          <button class="decoration-option ${option.id === 'frosting' ? 'active' : ''}" data-id="${option.id}" aria-pressed="${option.id === 'frosting'}">
+            ${option.emoji}
+          </button>
+        `).join('');
+        
+        buttons.querySelectorAll('.decoration-option').forEach(btn => {
+          btn.addEventListener('click', () => this.selectDecoration(btn.dataset.id, btn));
+        });
+      }
+      
+      toggleIngredient(id, card) {
+        const index = this.selectedIngredients.indexOf(id);
+        if (index > -1) {
+          this.selectedIngredients.splice(index, 1);
+          card.classList.remove('selected');
+          card.setAttribute('aria-pressed', 'false');
+        } else {
+          this.selectedIngredients.push(id);
+          card.classList.add('selected');
+          card.setAttribute('aria-pressed', 'true');
+        }
+        this.updateSelectedStatus();
+      }
+      
+      updateSelectedStatus() {
+        const status = document.getElementById('selectedStatus');
+        if (this.selectedIngredients.length === 0) {
+          status.innerHTML = '<p class="hint">Select at least 3 ingredients to continue</p>';
+        } else {
+          status.innerHTML = `<p class="selected-count">Selected: ${this.selectedIngredients.length} ingredients</p>`;
+        }
+        document.getElementById('nextBtn0').disabled = this.selectedIngredients.length < 3;
+      }
+      
+      nextStage() {
+        if (this.currentStage === 1 && this.mixCount < this.mixingTarget) return;
+        if (this.currentStage === 2 && this.bakingProgress < 100) return;
+        
+        if (this.currentStage === 1) this.stopMixing();
+        if (this.currentStage === 2) this.stopBaking();
+        
+        this.showStage(this.currentStage + 1);
+      }
+      
+      showStage(stageNum) {
+        document.querySelectorAll('.stage-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(`stage${stageNum}`).classList.add('active');
+        
+        document.querySelectorAll('.stage-dot').forEach((dot, i) => {
+          dot.classList.remove('active', 'completed');
+          if (i < stageNum) dot.classList.add('completed');
+          if (i === stageNum) dot.classList.add('active');
+        });
+        
+        this.currentStage = stageNum;
+        
+        if (stageNum === 1) this.startMixing();
+        if (stageNum === 2) this.startBaking();
+      }
+      
+      startMixing() {
+        this.mixCount = 0;
+        document.getElementById('bowlContent').innerHTML = '';
+      }
+      
+      stopMixing() {
+        document.getElementById('bowlContent').innerHTML = '';
+      }
+      
+      addMixClick() {
+        if (this.mixCount < this.mixingTarget) {
+          this.mixCount++;
+          this.createMixingParticles();
+          this.updateMixingProgress();
+        }
+      }
+      
+      createMixingParticles() {
+        const ingredientEmojis = this.selectedIngredients.map(id => {
+          const ingredient = this.ingredients.find(i => i.id === id);
+          return ingredient ? ingredient.emoji : '🍪';
+        });
+        
+        const bowl = document.getElementById('bowlContent');
+        for (let i = 0; i < 3; i++) {
+          const emoji = ingredientEmojis[Math.floor(Math.random() * ingredientEmojis.length)];
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.textContent = emoji;
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.top = Math.random() * 100 + '%';
+          bowl.appendChild(particle);
+          
+          setTimeout(() => particle.remove(), 600);
+        }
+      }
+      
+      updateMixingProgress() {
+        const progress = (this.mixCount / this.mixingTarget) * 100;
+        document.getElementById('mixingProgressFill').style.width = progress + '%';
+        document.getElementById('mixCount').textContent = this.mixCount;
+        document.getElementById('nextBtn1').disabled = this.mixCount < this.mixingTarget;
+      }
+      
+      startBaking() {
+        this.bakingProgress = 0;
+        const cookies = document.getElementById('bakingCookies');
+        cookies.classList.remove('done');
+        
+        this.bakingInterval = setInterval(() => {
+          if (this.bakingProgress < 100) {
+            this.bakingProgress += Math.random() * 3 + 1;
+            if (this.bakingProgress > 100) this.bakingProgress = 100;
+            this.updateBakingProgress();
+          } else {
+            clearInterval(this.bakingInterval);
+            cookies.classList.add('done');
+          }
+        }, 200);
+      }
+      
+      stopBaking() {
+        if (this.bakingInterval) clearInterval(this.bakingInterval);
+      }
+      
+      updateBakingProgress() {
+        const progress = Math.min(this.bakingProgress, 100);
+        document.getElementById('bakingProgressFill').style.width = progress + '%';
+        document.getElementById('bakingPercent').textContent = Math.round(progress);
+        document.getElementById('ovenGlow').style.opacity = progress / 100;
+        
+        if (progress >= 100) {
+          document.getElementById('bakingComplete').style.display = 'block';
+          document.getElementById('nextBtn2').disabled = false;
+        }
+      }
+      
+      selectDecoration(id, btn) {
+        document.querySelectorAll('.decoration-option').forEach(b => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        this.selectedDecoration = id;
+      }
+      
+      addDecoration() {
+        if (this.decorations.length < 15) {
+          const option = this.decorationOptions.find(d => d.id === this.selectedDecoration);
+          this.decorations.push({
+            x: Math.random() * 80 + 10,
+            y: Math.random() * 80 + 10,
+            emoji: option.emoji
+          });
+          this.renderDecorations();
+        }
+      }
+      
+      renderDecorations() {
+        const container = document.getElementById('decorationsContainer');
+        container.innerHTML = this.decorations.map((deco, i) => `
+          <div class="decoration" style="left: ${deco.x}%; top: ${deco.y}%">${deco.emoji}</div>
+        `).join('');
+        
+        document.getElementById('decorationCount').textContent = `Decorations added: ${this.decorations.length}`;
+      }
+      
+      completeBaking() {
+        const finalDecos = document.getElementById('finalDecorations');
+        finalDecos.innerHTML = this.decorations.map((deco, i) => `
+          <div class="decoration-large" style="left: ${deco.x}%; top: ${deco.y}%">${deco.emoji}</div>
+        `).join('');
+        
+        document.getElementById('ingredientsStat').textContent = this.selectedIngredients.length;
+        document.getElementById('mixingStat').textContent = this.mixCount;
+        document.getElementById('decorationsStat').textContent = this.decorations.length;
+        
+        this.showStage(4);
+      }
+      
+      resetGame() {
+        this.currentStage = 0;
+        this.selectedIngredients = [];
+        this.mixCount = 0;
+        this.bakingProgress = 0;
+        this.decorations = [];
+        this.selectedDecoration = 'frosting';
+        
+        this.renderIngredients();
+        this.renderDecorationOptions();
+        this.updateSelectedStatus();
+        document.getElementById('bakingComplete').style.display = 'none';
+        this.showStage(0);
+      }
+      
+      attachEventListeners() {
+        document.getElementById('nextBtn0').addEventListener('click', () => this.nextStage());
+        document.getElementById('nextBtn1').addEventListener('click', () => this.nextStage());
+        document.getElementById('nextBtn2').addEventListener('click', () => this.nextStage());
+        document.getElementById('nextBtn3').addEventListener('click', () => this.completeBaking());
+        document.getElementById('resetBtn').addEventListener('click', () => this.resetGame());
+        
+        const mixingBowl = document.getElementById('mixingBowl');
+        mixingBowl.addEventListener('click', () => this.addMixClick());
+        mixingBowl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.addMixClick();
+          }
+        });
+        
+        const cookieCanvas = document.getElementById('cookieCanvas');
+        cookieCanvas.addEventListener('click', () => this.addDecoration());
+        cookieCanvas.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.addDecoration();
+          }
+        });
+      }
+    }
+    
+    // Initialize game when page loads
+    window.addEventListener('DOMContentLoaded', () => {
+      new CookieBakingGame();
+    });
+  </script>
+</body>
+</html>

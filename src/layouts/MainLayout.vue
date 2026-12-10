@@ -69,6 +69,18 @@
 
           <q-item-section class="text-h6 text-weight-bold">Cookie Clicker</q-item-section>
         </q-item>
+        <q-item
+          to="/cookie-baking-game"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="fas fa-birthday-cake" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Cookie Baking Game</q-item-section>
+        </q-item>
       </q-list>
 
     </q-drawer>
