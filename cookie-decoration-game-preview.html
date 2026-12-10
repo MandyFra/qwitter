@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍪 Cookie Decoration Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: #8B4513;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .page-header .subtitle {
+            font-size: 1.1rem;
+            color: #A0522D;
+            margin: 10px 0 0 0;
+        }
+
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #FFE4B5 0%, #FFDAB9 100%);
+            border-radius: 15px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .info-item {
+            text-align: center;
+        }
+
+        .info-item .label {
+            display: block;
+            font-size: 0.9rem;
+            color: #8B4513;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .info-item .value {
+            display: block;
+            font-size: 1.8rem;
+            color: #D2691E;
+            font-weight: bold;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        .cookie-section {
+            text-align: center;
+        }
+
+        .cookie-section h2 {
+            font-size: 1.3rem;
+            color: #8B4513;
+            margin: 0 0 15px 0;
+        }
+
+        .cookie-display {
+            background: #FFF8DC;
+            border: 3px solid #D2691E;
+            border-radius: 15px;
+            padding: 15px;
+            display: inline-block;
+        }
+
+        .cookie-canvas {
+            border: 2px solid #8B4513;
+            border-radius: 10px;
+            cursor: crosshair;
+            display: block;
+            background: white;
+            max-width: 100%;
+            height: auto;
+            width: 300px;
+            height: 300px;
+        }
+
+        .toolbar {
+            background: #FFF8DC;
+            border: 2px solid #D2691E;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tool-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tool-label {
+            font-weight: 600;
+            color: #8B4513;
+            font-size: 0.9rem;
+        }
+
+        .color-picker {
+            width: 100%;
+            height: 50px;
+            border: 2px solid #D2691E;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .size-slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #D2691E;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .size-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #FF69B4;
+            cursor: pointer;
+            border: 2px solid #8B4513;
+        }
+
+        .size-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #FF69B4;
+            cursor: pointer;
+            border: 2px solid #8B4513;
+        }
+
+        .size-display {
+            text-align: center;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .shape-buttons,
+        .pattern-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .shape-btn,
+        .pattern-btn {
+            flex: 1;
+            min-width: 50px;
+            padding: 10px;
+            border: 2px solid #D2691E;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .shape-btn:hover,
+        .pattern-btn:hover {
+            background: #FFE4B5;
+            transform: scale(1.05);
+        }
+
+        .shape-btn.active,
+        .pattern-btn.active {
+            background: #FF69B4;
+            color: white;
+            border-color: #FF1493;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FF69B4 0%, #FF1493 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #FF1493 0%, #FF69B4 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+        }
+
+        .accuracy-feedback {
+            background: linear-gradient(135deg, #FFE4B5 0%, #FFDAB9 100%);
+            border: 2px solid #D2691E;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            animation: slideIn 0.3s ease;
+            display: none;
+        }
+
+        .accuracy-feedback.show {
+            display: block;
+        }
+
+        .accuracy-feedback p {
+            margin: 10px 0;
+            font-size: 1.1rem;
+            color: #8B4513;
+            font-weight: 600;
+        }
+
+        .feedback-accuracy {
+            font-size: 1.5rem;
+            color: #FF69B4;
+        }
+
+        .feedback-points {
+            font-size: 1.3rem;
+            color: #D2691E;
+        }
+
+        .feedback-excellent {
+            color: #32CD32;
+            font-size: 1.2rem;
+        }
+
+        .feedback-good {
+            color: #FFD700;
+            font-size: 1.2rem;
+        }
+
+        .feedback-try {
+            color: #FF6347;
+            font-size: 1.2rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+
+            .game-container {
+                padding: 15px;
+            }
+
+            .cookie-canvas {
+                width: 250px;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-header">
+        <h1>🍪 Cookie Decoration Game</h1>
+        <p class="subtitle">Match the target cookie design!</p>
+    </div>
+
+    <div class="game-container">
+        <!-- Score and Round Info -->
+        <div class="info-bar">
+            <div class="info-item">
+                <span class="label">Round:</span>
+                <span class="value" id="roundDisplay">1</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Accuracy:</span>
+                <span class="value" id="accuracyDisplay">0%</span>
+            </div>
+            <div class="info-item">
+                <span class="label">Points:</span>
+                <span class="value" id="pointsDisplay">0</span>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-area">
+            <!-- Target Cookie -->
+            <div class="cookie-section">
+                <h2>Target Cookie</h2>
+                <div class="cookie-display">
+                    <canvas
+                        id="targetCanvas"
+                        width="300"
+                        height="300"
+                        class="cookie-canvas"
+                        aria-label="Target cookie design to match"
+                    ></canvas>
+                </div>
+            </div>
+
+            <!-- Player Cookie -->
+            <div class="cookie-section">
+                <h2>Your Cookie</h2>
+                <div class="cookie-display">
+                    <canvas
+                        id="playerCanvas"
+                        width="300"
+                        height="300"
+                        class="cookie-canvas"
+                        aria-label="Your cookie canvas - click and drag to decorate"
+                    ></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="tool-group">
+                <label for="color-picker" class="tool-label">Color:</label>
+                <input
+                    id="color-picker"
+                    type="color"
+                    value="#FF69B4"
+                    class="color-picker"
+                    aria-label="Select decoration color"
+                />
+            </div>
+
+            <div class="tool-group">
+                <label for="brush-size" class="tool-label">Size:</label>
+                <input
+                    id="brush-size"
+                    type="range"
+                    min="2"
+                    max="50"
+                    value="10"
+                    class="size-slider"
+                    aria-label="Adjust brush size"
+                />
+                <span class="size-display" id="sizeDisplay">10px</span>
+            </div>
+
+            <div class="tool-group">
+                <label class="tool-label">Shape:</label>
+                <div class="shape-buttons" id="shapeButtons"></div>
+            </div>
+
+            <div class="tool-group">
+                <label class="tool-label">Pattern:</label>
+                <div class="pattern-buttons" id="patternButtons"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button
+                id="clearBtn"
+                class="btn btn-secondary"
+                aria-label="Clear the canvas and start over"
+            >
+                Clear Canvas
+            </button>
+            <button
+                id="nextBtn"
+                class="btn btn-primary"
+                aria-label="Generate a new target cookie and proceed to next round"
+            >
+                Next Round
+            </button>
+        </div>
+
+        <!-- Accuracy Feedback -->
+        <div id="accuracyFeedback" class="accuracy-feedback" role="status" aria-live="polite">
+            <div class="feedback-content">
+                <p class="feedback-accuracy">Accuracy: <span id="feedbackAccuracy">0</span>%</p>
+                <p class="feedback-points">Points Earned: <span id="feedbackPoints">0</span></p>
+                <p id="feedbackMessage" class="feedback-excellent">Excellent match! 🌟</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class CookieDecorationGame {
+            constructor() {
+                this.playerCanvas = document.getElementById('playerCanvas');
+                this.targetCanvas = document.getElementById('targetCanvas');
+                this.playerCtx = this.playerCanvas.getContext('2d');
+                this.targetCtx = this.targetCanvas.getContext('2d');
+
+                this.currentRound = 1;
+                this.totalPoints = 0;
+                this.roundPoints = 0;
+                this.accuracy = 0;
+
+                this.currentColor = '#FF69B4';
+                this.brushSize = 10;
+                this.currentShape = 'circle';
+                this.currentPattern = 'solid';
+
+                this.shapes = ['circle', 'square', 'star', 'sprinkle', 'diamond', 'heart'];
+                this.patterns = ['solid', 'dotted', 'striped'];
+
+                this.targetDecorations = [];
+                this.playerDecorations = [];
+
+                this.isDrawing = false;
+                this.lastX = 0;
+                this.lastY = 0;
+
+                this.colors = [
+                    '#FF69B4', '#FFD700', '#FF6347', '#32CD32', '#87CEEB',
+                    '#FF8C00', '#9370DB', '#20B2AA', '#FF1493', '#FFB6C1'
+                ];
+
+                this.initializeUI();
+                this.setupEventListeners();
+                this.generateTargetCookie();
+            }
+
+            initializeUI() {
+                // Create shape buttons
+                const shapeButtonsContainer = document.getElementById('shapeButtons');
+                this.shapes.forEach(shape => {
+                    const btn = document.createElement('button');
+                    btn.className = `shape-btn ${shape === this.currentShape ? 'active' : ''}`;
+                    btn.textContent = this.getShapeEmoji(shape);
+                    btn.onclick = () => this.selectShape(shape);
+                    btn.setAttribute('aria-label', `Select ${shape} shape`);
+                    btn.setAttribute('aria-pressed', shape === this.currentShape);
+                    shapeButtonsContainer.appendChild(btn);
+                });
+
+                // Create pattern buttons
+                const patternButtonsContainer = document.getElementById('patternButtons');
+                this.patterns.forEach(pattern => {
+                    const btn = document.createElement('button');
+                    btn.className = `pattern-btn ${pattern === this.currentPattern ? 'active' : ''}`;
+                    btn.textContent = pattern;
+                    btn.onclick = () => this.selectPattern(pattern);
+                    btn.setAttribute('aria-label', `Select ${pattern} pattern`);
+                    btn.setAttribute('aria-pressed', pattern === this.currentPattern);
+                    patternButtonsContainer.appendChild(btn);
+                });
+            }
+
+            setupEventListeners() {
+                document.getElementById('color-picker').addEventListener('change', (e) => {
+                    this.currentColor = e.target.value;
+                });
+
+                document.getElementById('brush-size').addEventListener('input', (e) => {
+                    this.brushSize = parseInt(e.target.value);
+                    document.getElementById('sizeDisplay').textContent = `${this.brushSize}px`;
+                });
+
+                document.getElementById('clearBtn').addEventListener('click', () => this.clearCanvas());
+                document.getElementById('nextBtn').addEventListener('click', () => this.nextRound());
+
+                // Canvas drawing events
+                this.playerCanvas.addEventListener('mousedown', (e) => this.startDrawing(e));
+                this.playerCanvas.addEventListener('mousemove', (e) => this.draw(e));
+                this.playerCanvas.addEventListener('mouseup', () => this.stopDrawing());
+                this.playerCanvas.addEventListener('mouseleave', () => this.stopDrawing());
+
+                // Touch events
+                this.playerCanvas.addEventListener('touchstart', (e) => this.handleTouchStart(e));
+                this.playerCanvas.addEventListener('touchmove', (e) => this.handleTouchMove(e));
+                this.playerCanvas.addEventListener('touchend', () => this.stopDrawing());
+            }
+
+            startDrawing(e) {
+                this.isDrawing = true;
+                const rect = this.playerCanvas.getBoundingClientRect();
+                this.lastX = e.clientX - rect.left;
+                this.lastY = e.clientY - rect.top;
+            }
+
+            handleTouchStart(e) {
+                this.isDrawing = true;
+                const rect = this.playerCanvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                this.lastX = touch.clientX - rect.left;
+                this.lastY = touch.clientY - rect.top;
+            }
+
+            draw(e) {
+                if (!this.isDrawing) return;
+
+                const rect = this.playerCanvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                this.drawAtPosition(x, y);
+                this.lastX = x;
+                this.lastY = y;
+                this.calculateAccuracy();
+            }
+
+            handleTouchMove(e) {
+                if (!this.isDrawing) return;
+
+                const rect = this.playerCanvas.getBoundingClientRect();
+                const touch = e.touches[0];
+                const x = touch.clientX - rect.left;
+                const y = touch.clientY - rect.top;
+
+                this.drawAtPosition(x, y);
+                this.lastX = x;
+                this.lastY = y;
+                this.calculateAccuracy();
+            }
+
+            drawAtPosition(x, y) {
+                const decoration = {
+                    x,
+                    y,
+                    shape: this.currentShape,
+                    color: this.currentColor,
+                    size: this.brushSize,
+                    pattern: this.currentPattern,
+                };
+
+                this.playerDecorations.push(decoration);
+                this.drawDecoration(this.playerCtx, decoration);
+            }
+
+            stopDrawing() {
+                this.isDrawing = false;
+            }
+
+            generateTargetCookie() {
+                this.targetDecorations = [];
+                const decorationCount = Math.floor(Math.random() * 8) + 5;
+
+                for (let i = 0; i < decorationCount; i++) {
+                    const decoration = {
+                        x: Math.random() * 240 + 30,
+                        y: Math.random() * 240 + 30,
+                        shape: this.shapes[Math.floor(Math.random() * this.shapes.length)],
+                        color: this.colors[Math.floor(Math.random() * this.colors.length)],
+                        size: Math.floor(Math.random() * 20) + 8,
+                        pattern: this.patterns[Math.floor(Math.random() * this.patterns.length)],
+                    };
+                    this.targetDecorations.push(decoration);
+                }
+
+                this.redrawTargetCookie();
+                this.playerDecorations = [];
+                this.drawCookieBase(this.playerCtx);
+                this.accuracy = 0;
+                this.roundPoints = 0;
+                this.updateDisplay();
+            }
+
+            redrawTargetCookie() {
+                const ctx = this.targetCtx;
+                ctx.clearRect(0, 0, 300, 300);
+                this.drawCookieBase(ctx);
+
+                this.targetDecorations.forEach(decoration => {
+                    this.drawDecoration(ctx, decoration);
+                });
+            }
+
+            drawCookieBase(ctx) {
+                ctx.fillStyle = '#D2691E';
+                ctx.beginPath();
+                ctx.arc(150, 150, 120, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = 'rgba(139, 69, 19, 0.3)';
+                for (let i = 0; i < 20; i++) {
+                    const x = Math.random() * 240 + 30;
+                    const y = Math.random() * 240 + 30;
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.random() * 8 + 2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            drawDecoration(ctx, decoration) {
+                ctx.save();
+                ctx.fillStyle = decoration.color;
+                ctx.strokeStyle = decoration.color;
+
+                if (decoration.pattern === 'dotted') {
+                    ctx.globalAlpha = 0.7;
+                } else if (decoration.pattern === 'striped') {
+                    ctx.globalAlpha = 0.5;
+                }
+
+                switch (decoration.shape) {
+                    case 'circle':
+                        ctx.beginPath();
+                        ctx.arc(decoration.x, decoration.y, decoration.size / 2, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    case 'square':
+                        ctx.fillRect(
+                            decoration.x - decoration.size / 2,
+                            decoration.y - decoration.size / 2,
+                            decoration.size,
+                            decoration.size
+                        );
+                        break;
+                    case 'star':
+                        this.drawStar(ctx, decoration.x, decoration.y, 5, decoration.size / 2, decoration.size / 4);
+                        break;
+                    case 'sprinkle':
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(decoration.x - decoration.size / 2, decoration.y);
+                        ctx.lineTo(decoration.x + decoration.size / 2, decoration.y);
+                        ctx.stroke();
+                        break;
+                    case 'diamond':
+                        ctx.beginPath();
+                        ctx.moveTo(decoration.x, decoration.y - decoration.size / 2);
+                        ctx.lineTo(decoration.x + decoration.size / 2, decoration.y);
+                        ctx.lineTo(decoration.x, decoration.y + decoration.size / 2);
+                        ctx.lineTo(decoration.x - decoration.size / 2, decoration.y);
+                        ctx.closePath();
+                        ctx.fill();
+                        break;
+                    case 'heart':
+                        this.drawHeart(ctx, decoration.x, decoration.y, decoration.size / 2);
+                        break;
+                }
+
+                ctx.restore();
+            }
+
+            drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+                let rot = Math.PI / 2 * 3;
+                let step = Math.PI / spikes;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy - outerRadius);
+                for (let i = 0; i < spikes; i++) {
+                    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+                    rot += step;
+                    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+                    rot += step;
+                }
+                ctx.lineTo(cx, cy - outerRadius);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            drawHeart(ctx, x, y, size) {
+                ctx.beginPath();
+                ctx.moveTo(x, y + size / 2);
+                ctx.bezierCurveTo(x - size, y - size / 2, x - size * 1.5, y + size / 2, x, y + size * 1.5);
+                ctx.bezierCurveTo(x + size * 1.5, y + size / 2, x + size, y - size / 2, x, y + size / 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            calculateAccuracy() {
+                if (this.playerDecorations.length === 0) {
+                    this.accuracy = 0;
+                    this.updateDisplay();
+                    return;
+                }
+
+                let matchScore = 0;
+                const maxScore = Math.max(this.targetDecorations.length, this.playerDecorations.length);
+
+                this.playerDecorations.forEach(playerDec => {
+                    this.targetDecorations.forEach(targetDec => {
+                        const distance = Math.sqrt(
+                            Math.pow(playerDec.x - targetDec.x, 2) + Math.pow(playerDec.y - targetDec.y, 2)
+                        );
+
+                        if (distance < 30) {
+                            const colorMatch = this.colorSimilarity(playerDec.color, targetDec.color);
+                            matchScore += colorMatch * 0.5;
+                        }
+                    });
+                });
+
+                const countDifference = Math.abs(this.playerDecorations.length - this.targetDecorations.length);
+                const countBonus = Math.max(0, 1 - (countDifference / 10));
+                matchScore += countBonus * 20;
+
+                this.accuracy = Math.min(100, Math.round((matchScore / maxScore) * 100));
+                this.roundPoints = Math.round(this.accuracy * 10);
+                this.updateDisplay();
+            }
+
+            colorSimilarity(color1, color2) {
+                const rgb1 = this.hexToRgb(color1);
+                const rgb2 = this.hexToRgb(color2);
+
+                const distance = Math.sqrt(
+                    Math.pow(rgb1.r - rgb2.r, 2) +
+                    Math.pow(rgb1.g - rgb2.g, 2) +
+                    Math.pow(rgb1.b - rgb2.b, 2)
+                );
+
+                return Math.max(0, 1 - (distance / 441.67));
+            }
+
+            hexToRgb(hex) {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : { r: 0, g: 0, b: 0 };
+            }
+
+            clearCanvas() {
+                this.playerDecorations = [];
+                this.playerCtx.clearRect(0, 0, 300, 300);
+                this.drawCookieBase(this.playerCtx);
+                this.accuracy = 0;
+                this.roundPoints = 0;
+                this.updateDisplay();
+            }
+
+            nextRound() {
+                this.totalPoints += this.roundPoints;
+                this.currentRound++;
+                this.generateTargetCookie();
+                this.showAccuracyFeedback();
+            }
+
+            selectShape(shape) {
+                this.currentShape = shape;
+                document.querySelectorAll('.shape-btn').forEach((btn, idx) => {
+                    btn.classList.toggle('active', this.shapes[idx] === shape);
+                    btn.setAttribute('aria-pressed', this.shapes[idx] === shape);
+                });
+            }
+
+            selectPattern(pattern) {
+                this.currentPattern = pattern;
+                document.querySelectorAll('.pattern-btn').forEach((btn, idx) => {
+                    btn.classList.toggle('active', this.patterns[idx] === pattern);
+                    btn.setAttribute('aria-pressed', this.patterns[idx] === pattern);
+                });
+            }
+
+            getShapeEmoji(shape) {
+                const emojis = {
+                    circle: '●',
+                    square: '■',
+                    star: '★',
+                    sprinkle: '|',
+                    diamond: '◆',
+                    heart: '♥'
+                };
+                return emojis[shape] || shape;
+            }
+
+            updateDisplay() {
+                document.getElementById('roundDisplay').textContent = this.currentRound;
+                document.getElementById('accuracyDisplay').textContent = `${this.accuracy}%`;
+                document.getElementById('pointsDisplay').textContent = this.totalPoints;
+            }
+
+            showAccuracyFeedback() {
+                const feedback = document.getElementById('accuracyFeedback');
+                document.getElementById('feedbackAccuracy').textContent = this.accuracy;
+                document.getElementById('feedbackPoints').textContent = this.roundPoints;
+
+                const messageEl = document.getElementById('feedbackMessage');
+                if (this.accuracy >= 80) {
+                    messageEl.textContent = 'Excellent match! 🌟';
+                    messageEl.className = 'feedback-excellent';
+                } else if (this.accuracy >= 60) {
+                    messageEl.textContent = 'Good effort! 👍';
+                    messageEl.className = 'feedback-good';
+                } else {
+                    messageEl.textContent = 'Keep trying! 💪';
+                    messageEl.className = 'feedback-try';
+                }
+
+                feedback.classList.add('show');
+                setTimeout(() => {
+                    feedback.classList.remove('show');
+                }, 3000);
+            }
+        }
+
+        // Initialize game when page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new CookieDecorationGame();
+        });
+    </script>
+</body>
+</html>
