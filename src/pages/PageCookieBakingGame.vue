@@ -169,9 +169,11 @@
                 v-for="(deco, index) in decorations"
                 :key="index"
                 class="decoration"
-                :style="{ left: deco.x + '%', top: deco.y + '%' }"
+                :class="{ 'decoration-bow': deco.type === 'bow' }"
+                :style="getDecorationStyle(deco)"
               >
-                {{ deco.emoji }}
+                <span v-if="deco.type === 'bow'" class="bow-decoration" :style="getBowStyle(deco)"></span>
+                <span v-else>{{ deco.emoji }}</span>
               </div>
             </div>
           </div>
@@ -190,6 +192,43 @@
               >
                 {{ option.emoji }}
               </button>
+            </div>
+
+            <!-- Bow Color and Size Controls -->
+            <div v-if="selectedDecoration === 'bow'" class="bow-controls">
+              <div class="bow-control-section">
+                <label class="bow-control-label">Bow Color:</label>
+                <div class="bow-color-options">
+                  <button
+                    v-for="color in bowColors"
+                    :key="color.id"
+                    class="bow-color-button"
+                    :class="{ active: selectedBowColor === color.id }"
+                    :style="{ backgroundColor: color.color, borderColor: color.color }"
+                    @click="selectedBowColor = color.id"
+                    :aria-label="`${color.name} bow color - ${selectedBowColor === color.id ? 'selected' : 'not selected'}`"
+                    :aria-pressed="selectedBowColor === color.id"
+                    :title="color.name"
+                  />
+                </div>
+              </div>
+
+              <div class="bow-control-section">
+                <label class="bow-control-label">Bow Size:</label>
+                <div class="bow-size-options">
+                  <button
+                    v-for="size in ['small', 'medium', 'large']"
+                    :key="size"
+                    class="bow-size-button"
+                    :class="{ active: bowSize === size }"
+                    @click="bowSize = size"
+                    :aria-label="`${size} bow size - ${bowSize === size ? 'selected' : 'not selected'}`"
+                    :aria-pressed="bowSize === size"
+                  >
+                    {{ size.charAt(0).toUpperCase() + size.slice(1) }}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -290,10 +329,25 @@ export default {
         { id: 'sprinkles', name: 'Sprinkles', emoji: '✨' },
         { id: 'hearts', name: 'Hearts', emoji: '❤️' },
         { id: 'stars', name: 'Stars', emoji: '⭐' },
-        { id: 'cherries', name: 'Cherries', emoji: '🍒' }
+        { id: 'cherries', name: 'Cherries', emoji: '🍒' },
+        { id: 'bow', name: 'Bow', emoji: '🎀' }
       ],
       selectedDecoration: 'frosting',
-      decorations: []
+      decorations: [],
+      
+      // Bow tool options
+      bowColors: [
+        { id: 'red', name: 'Red', color: '#e74c3c' },
+        { id: 'white', name: 'White', color: '#ffffff' },
+        { id: 'gold', name: 'Gold', color: '#f39c12' },
+        { id: 'silver', name: 'Silver', color: '#bdc3c7' },
+        { id: 'pink', name: 'Pink', color: '#ff69b4' },
+        { id: 'lavender', name: 'Lavender', color: '#b19cd9' },
+        { id: 'mint', name: 'Mint', color: '#98d8c8' },
+        { id: 'peach', name: 'Peach', color: '#ffb3a7' }
+      ],
+      selectedBowColor: 'red',
+      bowSize: 'medium'
     };
   },
   computed: {
@@ -444,12 +498,46 @@ export default {
     
     addDecoration() {
       if (this.decorations.length < 15) {
-        this.decorations.push({
+        const decoration = {
           x: Math.random() * 80 + 10,
           y: Math.random() * 80 + 10,
-          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji
-        });
+          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji,
+          type: this.selectedDecoration
+        };
+        
+        // Add bow-specific properties
+        if (this.selectedDecoration === 'bow') {
+          decoration.bowColor = this.selectedBowColor;
+          decoration.bowSize = this.bowSize;
+        }
+        
+        this.decorations.push(decoration);
       }
+    },
+    
+    // Bow decoration helper methods
+    getDecorationStyle(deco) {
+      return {
+        left: deco.x + '%',
+        top: deco.y + '%'
+      };
+    },
+    
+    getBowStyle(deco) {
+      const sizeMap = {
+        small: 20,
+        medium: 30,
+        large: 40
+      };
+      const size = sizeMap[deco.bowSize] || 30;
+      const color = this.bowColors.find(c => c.id === deco.bowColor)?.color || '#e74c3c';
+      
+      return {
+        width: size + 'px',
+        height: size + 'px',
+        backgroundColor: color,
+        borderColor: color
+      };
     },
     
     // Completion
