@@ -6,13 +6,13 @@
 <title>Tiny trivia night — Santa's Forge</title>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(155deg,#3d1a2f,#5a2d47 60%,#6b3a54); color: #f4f9ff; min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-  .app { width: 100%; max-width: 440px; border-radius: 22px; padding: 18px; background: rgba(255,192,203,0.1); border: 1px solid rgba(255,192,203,0.22); text-align: center; }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: linear-gradient(155deg,#d4547a,#e8739f 60%,#f0a3c4); color: #fff; min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+  .app { width: 100%; max-width: 440px; border-radius: 22px; padding: 18px; background: rgba(255,182,193,0.15); border: 2px solid rgba(255,105,180,0.35); text-align: center; box-shadow: 0 8px 32px rgba(255,20,147,0.15); }
   h1 { margin: 4px 0; font-size: 20px; }
-  .meta { font-size: 12.5px; color: #ff69b4; margin-bottom: 12px; font-weight: 700; }
+  .meta { font-size: 12.5px; color: #fff; margin-bottom: 12px; font-weight: 700; text-shadow: 0 2px 4px rgba(255,20,147,0.3); }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .card { height: 64px; border-radius: 14px; border: 1px solid rgba(255,192,203,0.25); background: rgba(255,192,203,0.14); color: #fff; font-size: 26px; cursor: pointer; display: grid; place-items: center; }
-  .card.open { background: rgba(255,105,180,0.25); border-color: #ff69b4; }
+  .card { height: 64px; border-radius: 14px; border: 2px solid rgba(255,105,180,0.3); background: linear-gradient(135deg,rgba(255,182,193,0.25),rgba(255,192,203,0.15)); color: #fff; font-size: 26px; cursor: pointer; display: grid; place-items: center; transition: all 0.2s ease; }
+  .card.open { background: linear-gradient(135deg,rgba(255,105,180,0.4),rgba(255,20,147,0.3)); border-color: #ff1493; box-shadow: 0 0 12px rgba(255,20,147,0.4); }
   .btn { margin-top: 12px; cursor: pointer; border: 0; background: linear-gradient(180deg,#ff69b4,#ff1493); color: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 700; }
 </style>
 </head>
