@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Decorator - Interactive Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .cookie-decorator-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #8B4513;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .decorator-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .decorator-layout {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .canvas-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .canvas-wrapper {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 3px solid #D2B48C;
+        }
+
+        .cookie-canvas {
+            display: block;
+            border-radius: 10px;
+            cursor: crosshair;
+            background: white;
+            max-width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+
+        .controls-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .control-group {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 2px solid #FFD700;
+        }
+
+        .control-label {
+            display: block;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #8B4513;
+            margin-bottom: 12px;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .color-button {
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .color-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .color-button:focus {
+            outline: 2px solid #FF8C00;
+            outline-offset: 2px;
+        }
+
+        .color-button.active {
+            border-color: #333;
+            box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .brush-sizes {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .size-button {
+            padding: 12px 16px;
+            border: 2px solid #D2B48C;
+            border-radius: 8px;
+            background: #FFF8DC;
+            color: #8B4513;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .size-button:hover {
+            background: #FFE4B5;
+            border-color: #FF8C00;
+        }
+
+        .size-button:focus {
+            outline: 2px solid #FF8C00;
+            outline-offset: 2px;
+        }
+
+        .size-button.active {
+            background: #FF8C00;
+            color: white;
+            border-color: #8B4513;
+        }
+
+        .brush-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #FFF8DC;
+            border-radius: 8px;
+        }
+
+        .preview-label {
+            font-size: 0.9rem;
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .preview-svg {
+            flex-shrink: 0;
+        }
+
+        .action-button {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .action-button:focus {
+            outline: 2px solid #333;
+            outline-offset: 2px;
+        }
+
+        .action-button:active {
+            transform: translateY(0);
+        }
+
+        .clear-button {
+            background: #FF6B6B;
+            color: white;
+        }
+
+        .clear-button:hover {
+            background: #FF5252;
+        }
+
+        .reset-button {
+            background: #4169E1;
+            color: white;
+        }
+
+        .reset-button:hover {
+            background: #1E40AF;
+        }
+
+        .instructions {
+            background: #FFF8DC;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #FF8C00;
+        }
+
+        .instructions p {
+            margin: 0 0 10px 0;
+            color: #8B4513;
+            font-weight: bold;
+        }
+
+        .instructions ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #8B4513;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+            line-height: 1.5;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cookie-decorator-container">
+        <h1 class="page-title">🍪 Cookie Decorator</h1>
+        
+        <div class="decorator-layout">
+            <!-- Canvas Section -->
+            <div class="canvas-section">
+                <div class="canvas-wrapper">
+                    <canvas
+                        id="cookieCanvas"
+                        class="cookie-canvas"
+                        width="500"
+                        height="500"
+                        role="img"
+                        aria-label="Cookie canvas for drawing and painting"
+                    ></canvas>
+                </div>
+            </div>
+
+            <!-- Controls Section -->
+            <div class="controls-section">
+                <!-- Color Picker -->
+                <div class="control-group">
+                    <label for="color-picker" class="control-label">Frosting Color</label>
+                    <div class="color-palette" id="colorPalette">
+                        <!-- Colors will be generated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Brush Size -->
+                <div class="control-group">
+                    <label for="brush-size" class="control-label">Brush Size</label>
+                    <div class="brush-sizes" id="brushSizes">
+                        <!-- Brush sizes will be generated by JavaScript -->
+                    </div>
+                    <div class="brush-preview">
+                        <span class="preview-label">Preview:</span>
+                        <svg width="60" height="30" class="preview-svg">
+                            <circle
+                                id="brushPreview"
+                                cx="30"
+                                cy="15"
+                                r="2.5"
+                                fill="#FF6B6B"
+                            />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="control-group">
+                    <button
+                        id="clearBtn"
+                        class="action-button clear-button"
+                        aria-label="Clear the cookie canvas and start fresh"
+                    >
+                        Clear Cookie
+                    </button>
+                    <button
+                        id="resetBtn"
+                        class="action-button reset-button"
+                        aria-label="Reset the cookie to its original state"
+                    >
+                        Reset
+                    </button>
+                </div>
+
+                <!-- Instructions -->
+                <div class="instructions">
+                    <p><strong>How to decorate:</strong></p>
+                    <ul>
+                        <li>Choose a frosting color</li>
+                        <li>Select your brush size</li>
+                        <li>Click and drag to paint on the cookie</li>
+                        <li>Create patterns and designs</li>
+                        <li>Clear to start over</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App state
+        const app = {
+            currentColor: '#FF6B6B',
+            brushSize: 5,
+            isDrawing: false,
+            canvas: null,
+            ctx: null,
+            colors: [
+                { name: 'Red', value: '#FF6B6B' },
+                { name: 'Pink', value: '#FF69B4' },
+                { name: 'Blue', value: '#4169E1' },
+                { name: 'Yellow', value: '#FFD700' },
+                { name: 'Green', value: '#32CD32' },
+                { name: 'Purple', value: '#9370DB' },
+                { name: 'Orange', value: '#FF8C00' },
+                { name: 'White', value: '#FFFFFF' },
+                { name: 'Brown', value: '#8B4513' }
+            ],
+            brushSizes: [
+                { label: 'Small', value: 3 },
+                { label: 'Medium', value: 8 },
+                { label: 'Large', value: 15 }
+            ]
+        };
+
+        // Initialize the app
+        function init() {
+            app.canvas = document.getElementById('cookieCanvas');
+            app.ctx = app.canvas.getContext('2d');
+
+            // Create color palette
+            createColorPalette();
+
+            // Create brush sizes
+            createBrushSizes();
+
+            // Setup event listeners
+            setupEventListeners();
+
+            // Draw initial cookie
+            drawCookieBackground();
+        }
+
+        function createColorPalette() {
+            const palette = document.getElementById('colorPalette');
+            app.colors.forEach(color => {
+                const button = document.createElement('button');
+                button.className = 'color-button';
+                if (color.value === app.currentColor) {
+                    button.classList.add('active');
+                }
+                button.style.backgroundColor = color.value;
+                button.setAttribute('aria-label', `Select ${color.name} frosting`);
+                button.setAttribute('aria-pressed', color.value === app.currentColor);
+                button.innerHTML = color.value === app.currentColor ? '✓' : '';
+                button.addEventListener('click', () => selectColor(color.value));
+                palette.appendChild(button);
+            });
+        }
+
+        function createBrushSizes() {
+            const sizes = document.getElementById('brushSizes');
+            app.brushSizes.forEach(size => {
+                const button = document.createElement('button');
+                button.className = 'size-button';
+                if (size.value === app.brushSize) {
+                    button.classList.add('active');
+                }
+                button.textContent = size.label;
+                button.setAttribute('aria-label', `Select ${size.label} brush`);
+                button.setAttribute('aria-pressed', size.value === app.brushSize);
+                button.addEventListener('click', () => selectBrushSize(size.value));
+                sizes.appendChild(button);
+            });
+        }
+
+        function setupEventListeners() {
+            // Mouse events
+            app.canvas.addEventListener('mousedown', startDrawing);
+            app.canvas.addEventListener('mousemove', draw);
+            app.canvas.addEventListener('mouseup', stopDrawing);
+            app.canvas.addEventListener('mouseleave', stopDrawing);
+
+            // Touch events
+            app.canvas.addEventListener('touchstart', handleTouchStart, false);
+            app.canvas.addEventListener('touchmove', handleTouchMove, false);
+            app.canvas.addEventListener('touchend', stopDrawing, false);
+
+            // Button events
+            document.getElementById('clearBtn').addEventListener('click', clearCanvas);
+            document.getElementById('resetBtn').addEventListener('click', resetCanvas);
+        }
+
+        function selectColor(color) {
+            app.currentColor = color;
+            updateColorUI();
+            updateBrushPreview();
+        }
+
+        function updateColorUI() {
+            const buttons = document.querySelectorAll('.color-button');
+            buttons.forEach((button, index) => {
+                const isActive = app.colors[index].value === app.currentColor;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive);
+                button.innerHTML = isActive ? '✓' : '';
+            });
+        }
+
+        function selectBrushSize(size) {
+            app.brushSize = size;
+            updateBrushSizeUI();
+            updateBrushPreview();
+        }
+
+        function updateBrushSizeUI() {
+            const buttons = document.querySelectorAll('.size-button');
+            buttons.forEach((button, index) => {
+                const isActive = app.brushSizes[index].value === app.brushSize;
+                button.classList.toggle('active', isActive);
+                button.setAttribute('aria-pressed', isActive);
+            });
+        }
+
+        function updateBrushPreview() {
+            const preview = document.getElementById('brushPreview');
+            preview.setAttribute('r', app.brushSize / 2);
+            preview.setAttribute('fill', app.currentColor);
+        }
+
+        function startDrawing(e) {
+            app.isDrawing = true;
+            const rect = app.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            app.ctx.beginPath();
+            app.ctx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!app.isDrawing) return;
+
+            const rect = app.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            app.ctx.lineTo(x, y);
+            app.ctx.strokeStyle = app.currentColor;
+            app.ctx.lineWidth = app.brushSize;
+            app.ctx.lineCap = 'round';
+            app.ctx.lineJoin = 'round';
+            app.ctx.stroke();
+        }
+
+        function stopDrawing() {
+            app.isDrawing = false;
+            app.ctx.closePath();
+        }
+
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = app.canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+            app.isDrawing = true;
+            app.ctx.beginPath();
+            app.ctx.moveTo(x, y);
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+            if (!app.isDrawing) return;
+
+            const touch = e.touches[0];
+            const rect = app.canvas.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const y = touch.clientY - rect.top;
+
+            app.ctx.lineTo(x, y);
+            app.ctx.strokeStyle = app.currentColor;
+            app.ctx.lineWidth = app.brushSize;
+            app.ctx.lineCap = 'round';
+            app.ctx.lineJoin = 'round';
+            app.ctx.stroke();
+        }
+
+        function drawCookieBackground() {
+            const centerX = app.canvas.width / 2;
+            const centerY = app.canvas.height / 2;
+            const radius = 200;
+
+            // Cookie color (tan/beige)
+            app.ctx.fillStyle = '#D2B48C';
+            app.ctx.beginPath();
+            app.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            app.ctx.fill();
+
+            // Cookie border
+            app.ctx.strokeStyle = '#8B7355';
+            app.ctx.lineWidth = 3;
+            app.ctx.stroke();
+
+            // Add some texture/spots to make it look like a real cookie
+            app.ctx.fillStyle = 'rgba(139, 115, 85, 0.3)';
+            for (let i = 0; i < 15; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * radius * 0.8;
+                const x = centerX + Math.cos(angle) * distance;
+                const y = centerY + Math.sin(angle) * distance;
+                const spotRadius = Math.random() * 8 + 3;
+                app.ctx.beginPath();
+                app.ctx.arc(x, y, spotRadius, 0, Math.PI * 2);
+                app.ctx.fill();
+            }
+        }
+
+        function clearCanvas() {
+            app.ctx.clearRect(0, 0, app.canvas.width, app.canvas.height);
+            drawCookieBackground();
+        }
+
+        function resetCanvas() {
+            clearCanvas();
+            app.currentColor = '#FF6B6B';
+            app.brushSize = 5;
+            updateColorUI();
+            updateBrushSizeUI();
+            updateBrushPreview();
+        }
+
+        // Start the app when DOM is ready
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
