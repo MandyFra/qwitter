@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Baker - Santa's Workshop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .cookie-display {
+            text-align: center;
+            margin: 40px 0;
+            perspective: 1000px;
+        }
+
+        .cookie {
+            font-size: 120px;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.1s ease-out;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .cookie:active {
+            transform: scale(0.95) rotateZ(-5deg);
+        }
+
+        .cookie:hover {
+            filter: brightness(1.1);
+        }
+
+        .stats {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px 0;
+            font-size: 1.1rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 30px 0;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            grid-column: 1 / -1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrades {
+            margin-top: 30px;
+        }
+
+        .upgrades-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .upgrade-item {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-item:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .upgrade-info {
+            flex: 1;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-cost {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .upgrade-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            margin-left: 10px;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .upgrade-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .upgrade-btn:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 2px;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 500;
+            min-height: 24px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .cookie {
+                font-size: 80px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-primary {
+                grid-column: auto;
+            }
+
+            .upgrade-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .upgrade-btn {
+                margin-left: 0;
+                margin-top: 10px;
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .cookie,
+            button,
+            .upgrade-item {
+                transition: none;
+            }
+
+            .cookie:active {
+                transform: none;
+            }
+
+            button:hover {
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍪 Cookie Baker</h1>
+        <p class="subtitle">Click the cookie to bake delicious treats!</p>
+
+        <div class="cookie-display">
+            <div class="cookie" id="cookie" role="button" tabindex="0" aria-label="Click to bake a cookie">🍪</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">Cookies Baked:</span>
+                <span class="stat-value" id="cookieCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Cookies Per Second:</span>
+                <span class="stat-value" id="cpsDisplay">0</span>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-primary" id="resetBtn" aria-label="Reset all progress">Reset Game</button>
+            <button class="btn-secondary" id="saveBtn" aria-label="Save progress to browser storage">Save</button>
+            <button class="btn-secondary" id="loadBtn" aria-label="Load saved progress">Load</button>
+        </div>
+
+        <div class="upgrades">
+            <div class="upgrades-title">Upgrades</div>
+            <div id="upgradesContainer"></div>
+        </div>
+
+        <div class="message" id="message" role="status" aria-live="polite" aria-atomic="true"></div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            cookies: 0,
+            cps: 0,
+            upgrades: {
+                grandma: { owned: 0, cost: 15, cps: 0.1, name: 'Grandma', emoji: '👵' },
+                oven: { owned: 0, cost: 100, cps: 1, name: 'Oven', emoji: '🔥' },
+                factory: { owned: 0, cost: 500, cps: 5, name: 'Factory', emoji: '🏭' },
+                robot: { owned: 0, cost: 2000, cps: 20, name: 'Robot', emoji: '🤖' }
+            }
+        };
+
+        const cookieEl = document.getElementById('cookie');
+        const cookieCountEl = document.getElementById('cookieCount');
+        const cpsDisplayEl = document.getElementById('cpsDisplay');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const loadBtn = document.getElementById('loadBtn');
+        const upgradesContainer = document.getElementById('upgradesContainer');
+        const messageEl = document.getElementById('message');
+
+        // Initialize upgrades UI
+        function renderUpgrades() {
+            upgradesContainer.innerHTML = '';
+            Object.entries(gameState.upgrades).forEach(([key, upgrade]) => {
+                const cost = Math.ceil(upgrade.cost * Math.pow(1.15, upgrade.owned));
+                const canAfford = gameState.cookies >= cost;
+                
+                const upgradeEl = document.createElement('div');
+                upgradeEl.className = 'upgrade-item';
+                upgradeEl.innerHTML = `
+                    <div class="upgrade-info">
+                        <div class="upgrade-name">${upgrade.emoji} ${upgrade.name}</div>
+                        <div class="upgrade-cost">Cost: ${cost} cookies (Owned: ${upgrade.owned})</div>
+                    </div>
+                    <button class="upgrade-btn" ${!canAfford ? 'disabled' : ''} aria-label="Buy ${upgrade.name} for ${cost} cookies">Buy</button>
+                `;
+                
+                upgradeEl.querySelector('button').addEventListener('click', () => buyUpgrade(key, cost));
+                upgradesContainer.appendChild(upgradeEl);
+            });
+        }
+
+        // Buy upgrade
+        function buyUpgrade(key, cost) {
+            if (gameState.cookies >= cost) {
+                gameState.cookies -= cost;
+                gameState.upgrades[key].owned++;
+                updateCPS();
+                updateDisplay();
+                renderUpgrades();
+                showMessage(`Bought ${gameState.upgrades[key].name}!`, 'success');
+            }
+        }
+
+        // Update cookies per second
+        function updateCPS() {
+            gameState.cps = Object.values(gameState.upgrades).reduce((total, upgrade) => {
+                return total + (upgrade.owned * upgrade.cps);
+            }, 0);
+        }
+
+        // Click cookie
+        function clickCookie() {
+            gameState.cookies++;
+            updateDisplay();
+            renderUpgrades();
+        }
+
+        // Update display
+        function updateDisplay() {
+            cookieCountEl.textContent = Math.floor(gameState.cookies);
+            cpsDisplayEl.textContent = gameState.cps.toFixed(1);
+        }
+
+        // Auto-bake cookies
+        setInterval(() => {
+            if (gameState.cps > 0) {
+                gameState.cookies += gameState.cps / 10; // Update 10 times per second
+                updateDisplay();
+            }
+        }, 100);
+
+        // Show message
+        function showMessage(text, type = 'info') {
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            setTimeout(() => {
+                messageEl.textContent = '';
+                messageEl.className = 'message';
+            }, 2000);
+        }
+
+        // Reset game
+        function resetGame() {
+            if (confirm('Are you sure you want to reset all progress?')) {
+                gameState = {
+                    cookies: 0,
+                    cps: 0,
+                    upgrades: {
+                        grandma: { owned: 0, cost: 15, cps: 0.1, name: 'Grandma', emoji: '👵' },
+                        oven: { owned: 0, cost: 100, cps: 1, name: 'Oven', emoji: '🔥' },
+                        factory: { owned: 0, cost: 500, cps: 5, name: 'Factory', emoji: '🏭' },
+                        robot: { owned: 0, cost: 2000, cps: 20, name: 'Robot', emoji: '🤖' }
+                    }
+                };
+                updateDisplay();
+                renderUpgrades();
+                showMessage('Game reset!', 'info');
+            }
+        }
+
+        // Save game
+        function saveGame() {
+            localStorage.setItem('cookieGameState', JSON.stringify(gameState));
+            showMessage('Game saved!', 'success');
+        }
+
+        // Load game
+        function loadGame() {
+            const saved = localStorage.getItem('cookieGameState');
+            if (saved) {
+                gameState = JSON.parse(saved);
+                updateCPS();
+                updateDisplay();
+                renderUpgrades();
+                showMessage('Game loaded!', 'success');
+            } else {
+                showMessage('No saved game found', 'info');
+            }
+        }
+
+        // Event listeners
+        cookieEl.addEventListener('click', clickCookie);
+        cookieEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                clickCookie();
+            }
+        });
+
+        resetBtn.addEventListener('click', resetGame);
+        saveBtn.addEventListener('click', saveGame);
+        loadBtn.addEventListener('click', loadGame);
+
+        // Initialize
+        updateDisplay();
+        renderUpgrades();
+    </script>
+</body>
+</html>
