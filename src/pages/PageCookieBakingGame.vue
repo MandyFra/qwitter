@@ -151,18 +151,20 @@
       <!-- Stage 4: Decorating -->
       <section v-if="currentStage === 3" class="stage-section" aria-label="Stage 4: Decorate Cookies">
         <h2>Stage 4: Decorate Your Cookies</h2>
-        <p class="stage-description">Click on the cookie to add frosting and toppings!</p>
+        <p class="stage-description">Move your mouse over the cookie to decorate it! Or click to add decorations.</p>
 
         <div class="decorating-container">
           <div class="decoration-canvas">
             <div
               class="cookie-canvas"
               @click="addDecoration"
+              @mousemove="handleDecorationMouseMove"
+              @mouseleave="stopDecorating"
               role="button"
               tabindex="0"
               @keydown.enter="addDecoration"
               @keydown.space="addDecoration"
-              aria-label="Cookie canvas - click to add decorations"
+              aria-label="Cookie canvas - move mouse or click to add decorations"
             >
               <div class="cookie-base">🍪</div>
               <div
@@ -172,6 +174,13 @@
                 :style="{ left: deco.x + '%', top: deco.y + '%' }"
               >
                 {{ deco.emoji }}
+              </div>
+              <div
+                v-if="decorationPreview"
+                class="decoration-preview"
+                :style="{ left: decorationPreview.x + '%', top: decorationPreview.y + '%' }"
+              >
+                {{ decorationPreview.emoji }}
               </div>
             </div>
           </div>
@@ -191,6 +200,17 @@
                 {{ option.emoji }}
               </button>
             </div>
+          </div>
+
+          <div class="decoration-mode-toggle">
+            <label>
+              <input
+                type="checkbox"
+                v-model="mouseDecoratingMode"
+                aria-label="Toggle mouse decoration mode"
+              />
+              <span>Mouse Decoration Mode ({{ mouseDecoratingMode ? 'ON' : 'OFF' }})</span>
+            </label>
           </div>
 
           <div class="decoration-count" role="status" aria-live="polite">
@@ -293,7 +313,11 @@ export default {
         { id: 'cherries', name: 'Cherries', emoji: '🍒' }
       ],
       selectedDecoration: 'frosting',
-      decorations: []
+      decorations: [],
+      mouseDecoratingMode: true,
+      decorationPreview: null,
+      lastDecorationTime: 0,
+      decorationThrottle: 100 // milliseconds between decorations
     };
   },
   computed: {
@@ -442,8 +466,43 @@ export default {
       this.selectedDecoration = decorationId;
     },
     
+    handleDecorationMouseMove(event) {
+      if (!this.mouseDecoratingMode) {
+        this.decorationPreview = null;
+        return;
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      
+      // Show preview
+      this.decorationPreview = {
+        x: x,
+        y: y,
+        emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji
+      };
+      
+      // Add decoration with throttling
+      const now = Date.now();
+      if (now - this.lastDecorationTime > this.decorationThrottle) {
+        if (this.decorations.length < 30) {
+          this.decorations.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            emoji: this.decorationPreview.emoji
+          });
+          this.lastDecorationTime = now;
+        }
+      }
+    },
+    
+    stopDecorating() {
+      this.decorationPreview = null;
+    },
+    
     addDecoration() {
-      if (this.decorations.length < 15) {
+      if (this.decorations.length < 30) {
         this.decorations.push({
           x: Math.random() * 80 + 10,
           y: Math.random() * 80 + 10,
@@ -465,6 +524,9 @@ export default {
       this.decorations = [];
       this.selectedDecoration = 'frosting';
       this.mixingParticles = [];
+      this.decorationPreview = null;
+      this.lastDecorationTime = 0;
+      this.mouseDecoratingMode = true;
     }
   }
 };
@@ -891,6 +953,14 @@ export default {
   pointer-events: none;
 }
 
+.decoration-preview {
+  position: absolute;
+  font-size: 1.5em;
+  opacity: 0.5;
+  pointer-events: none;
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
 .decoration-options {
   width: 100%;
   text-align: center;
@@ -950,6 +1020,33 @@ export default {
   margin-top: 15px;
   color: #666;
   font-weight: bold;
+}
+
+.decoration-mode-toggle {
+  margin-top: 15px;
+  text-align: center;
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #19547b;
+    font-weight: 500;
+    user-select: none;
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #ff9800;
+    }
+
+    &:hover {
+      color: #ff9800;
+    }
+  }
 }
 
 // Completion Screen
