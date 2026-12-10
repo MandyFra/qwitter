@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍪 Cookie Bakery Tycoon - Preview</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --warm-brown: #8B6F47;
+            --gold: #D4AF37;
+            --dark-brown: #5C4033;
+            --cream: #FFF8DC;
+            --festive-red: #C41E3A;
+            --light-cream: #FFFACD;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #FFF8DC 0%, #FFE4B5 100%);
+            min-height: 100vh;
+            color: var(--dark-brown);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--warm-brown) 0%, var(--dark-brown) 100%);
+            color: var(--cream);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--cream) 0%, var(--light-cream) 100%);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--gold);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--dark-brown);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--warm-brown);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid var(--gold);
+            padding: 25px;
+        }
+
+        .card h2 {
+            color: var(--warm-brown);
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .bakery-display {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .oven {
+            width: 140px;
+            height: 160px;
+            background: linear-gradient(135deg, #333 0%, #555 100%);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .oven.active {
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 140, 0, 0.6);
+        }
+
+        .oven-window {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .cookies-baking {
+            display: flex;
+            gap: 8px;
+            font-size: 28px;
+            animation: bake-animation 0.6s ease-in-out infinite;
+        }
+
+        @keyframes bake-animation {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .baking-cookie {
+            display: inline-block;
+            animation: float-animation 1s ease-in-out infinite;
+        }
+
+        @keyframes float-animation {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .recipe-card {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border: 2px solid var(--gold);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .recipe-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .recipe-card:focus {
+            outline: 2px solid var(--festive-red);
+            outline-offset: 2px;
+        }
+
+        .recipe-card.selected {
+            background: linear-gradient(135deg, var(--gold) 0%, #FFD700 100%);
+            border-color: var(--dark-brown);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+        }
+
+        .recipe-emoji {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .recipe-name {
+            font-weight: 600;
+            color: var(--dark-brown);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .recipe-time {
+            font-size: 12px;
+            color: var(--warm-brown);
+        }
+
+        .recipe-yield {
+            font-size: 11px;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .helpers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .helper-card {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border: 2px solid var(--warm-brown);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .helper-emoji {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .helper-name {
+            font-weight: 600;
+            color: var(--dark-brown);
+            font-size: 14px;
+        }
+
+        .helper-count {
+            font-size: 12px;
+            color: var(--warm-brown);
+            margin: 4px 0;
+        }
+
+        .helper-cost {
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .shop-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .shop-item {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border: 2px solid var(--warm-brown);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .shop-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .shop-item-name {
+            font-weight: 600;
+            color: var(--dark-brown);
+        }
+
+        .shop-item-price {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .shop-item-description {
+            font-size: 12px;
+            color: var(--warm-brown);
+        }
+
+        .upgrades-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .upgrade-item {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border: 2px solid var(--warm-brown);
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .upgrade-item.purchased {
+            opacity: 0.6;
+            background: linear-gradient(135deg, #E8E8E8 0%, #F0F0F0 100%);
+            border-color: #999;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .upgrade-name {
+            font-weight: 600;
+            color: var(--dark-brown);
+        }
+
+        .upgrade-cost {
+            color: var(--gold);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .upgrade-status {
+            color: #4CAF50;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .upgrade-description {
+            font-size: 12px;
+            color: var(--warm-brown);
+        }
+
+        .recipe-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recipe-item {
+            background: linear-gradient(135deg, var(--light-cream) 0%, var(--cream) 100%);
+            border: 1px solid var(--gold);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .recipe-item.unlocked {
+            background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+            border-color: #4CAF50;
+        }
+
+        .recipe-emoji {
+            font-size: 20px;
+        }
+
+        .recipe-item-name {
+            flex: 1;
+            font-weight: 500;
+            color: var(--dark-brown);
+        }
+
+        .recipe-lock {
+            font-size: 11px;
+            color: var(--warm-brown);
+            font-weight: 600;
+        }
+
+        .recipe-check {
+            color: #4CAF50;
+            font-weight: 700;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--warm-brown) 0%, var(--dark-brown) 100%);
+            color: var(--cream);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: linear-gradient(135deg, var(--gold) 0%, #FFD700 100%);
+            color: var(--dark-brown);
+        }
+
+        button.success {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .button-group button {
+            flex: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold) 0%, var(--warm-brown) 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-message {
+            text-align: center;
+            font-size: 1.1em;
+            color: var(--warm-brown);
+            font-weight: 500;
+            margin: 15px 0;
+        }
+
+        .section-description {
+            font-size: 0.9em;
+            color: var(--warm-brown);
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .full-width {
+            width: 100%;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🍪 Cookie Bakery Tycoon</h1>
+            <p>Build your cozy cookie empire!</p>
+        </div>
+
+        <!-- Stats Bar -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">Cookies</div>
+                <div class="stat-value" id="cookieCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Gold</div>
+                <div class="stat-value" id="currencyCount">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Baking Rate</div>
+                <div class="stat-value" id="bakingRate">0.0/s</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Level</div>
+                <div class="stat-value" id="levelCount">1</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Column: Bakery & Baking -->
+            <div>
+                <!-- Bakery Display -->
+                <div class="card">
+                    <h2>Your Bakery</h2>
+                    <div class="bakery-display">
+                        <div class="oven" id="oven">
+                            <div class="oven-window">
+                                <div id="ovenContent">Ready to bake!</div>
+                            </div>
+                        </div>
+                        <div id="bakingStatus" class="status-message">Select a recipe to start baking</div>
+                    </div>
+                </div>
+
+                <!-- Recipe Selection -->
+                <div class="card mt-20">
+                    <h2>Recipes</h2>
+                    <div class="recipes-grid" id="recipesGrid"></div>
+                    <button class="full-width" id="bakeBtn" onclick="bake()">Bake!</button>
+                </div>
+
+                <!-- Helpers Section -->
+                <div class="card mt-20">
+                    <h2>Helpers</h2>
+                    <p class="section-description">Hire helpers to boost your production!</p>
+                    <div class="helpers-grid" id="helpersGrid"></div>
+                </div>
+            </div>
+
+            <!-- Right Column: Shop & Upgrades -->
+            <div>
+                <!-- Shop Section -->
+                <div class="card">
+                    <h2>Shop</h2>
+                    <p class="section-description">Sell cookies to earn gold!</p>
+                    <div class="shop-items" id="shopItems"></div>
+                </div>
+
+                <!-- Upgrades Section -->
+                <div class="card mt-20">
+                    <h2>Upgrades</h2>
+                    <div class="upgrades-list" id="upgradesList"></div>
+                </div>
+
+                <!-- Recipe Book -->
+                <div class="card mt-20">
+                    <h2>Recipe Book</h2>
+                    <p class="section-description">Unlock new recipes as you progress!</p>
+                    <div class="recipe-list" id="recipeBook"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            cookies: 0,
+            currency: 0,
+            level: 1,
+            experience: 0,
+            experienceToNextLevel: 100,
+            isBaking: false,
+            bakingProgress: 0,
+            bakingTimer: null,
+            selectedRecipe: null,
+            bakingRate: 0,
+            autoClickTimer: null,
+            bakeSpeedMultiplier: 1,
+            yieldMultiplier: 1,
+            helperProductionMultiplier: 1,
+
+            recipes: [
+                { id: 1, name: 'Sugar Cookie', emoji: '🍪', bakeTime: 3, yield: 5, unlockedAt: 1, unlocked: true },
+                { id: 2, name: 'Chocolate Chip', emoji: '🍫', bakeTime: 5, yield: 8, unlockedAt: 2, unlocked: false },
+                { id: 3, name: 'Gingerbread', emoji: '🎄', bakeTime: 7, yield: 12, unlockedAt: 3, unlocked: false },
+                { id: 4, name: 'Candy Cane', emoji: '🍬', bakeTime: 6, yield: 10, unlockedAt: 4, unlocked: false },
+                { id: 5, name: 'Snowflake', emoji: '❄️', bakeTime: 8, yield: 15, unlockedAt: 5, unlocked: false },
+                { id: 6, name: 'Peppermint', emoji: '🌿', bakeTime: 9, yield: 18, unlockedAt: 6, unlocked: false },
+            ],
+
+            helpers: [
+                { id: 1, name: 'Baker', emoji: '👨‍🍳', cost: 50, owned: 0, production: 0.5 },
+                { id: 2, name: 'Elf', emoji: '🧝', cost: 150, owned: 0, production: 1.5 },
+                { id: 3, name: 'Reindeer', emoji: '🦌', cost: 300, owned: 0, production: 3 },
+            ],
+
+            shopItems: [
+                { id: 1, name: 'Dozen Cookies', quantity: 12, price: 10, description: 'Sell 12 cookies' },
+                { id: 2, name: 'Batch', quantity: 50, price: 50, description: 'Sell 50 cookies' },
+                { id: 3, name: 'Bulk Order', quantity: 200, price: 250, description: 'Sell 200 cookies' },
+            ],
+
+            upgrades: [
+                { id: 1, name: 'Better Oven', cost: 100, purchased: false, description: '+20% baking speed', effect: 'bakeSpeed', value: 1.2 },
+                { id: 2, name: 'Golden Spatula', cost: 200, purchased: false, description: '+25% cookie yield', effect: 'yield', value: 1.25 },
+                { id: 3, name: 'Festive Decorations', cost: 300, purchased: false, description: '+30% helper production', effect: 'helperProduction', value: 1.3 },
+                { id: 4, name: 'Industrial Mixer', cost: 500, purchased: false, description: '+50% baking speed', effect: 'bakeSpeed', value: 1.5 },
+                { id: 5, name: 'Magic Wand', cost: 750, purchased: false, description: '+100% cookie yield', effect: 'yield', value: 2 },
+            ]
+        };
+
+        // Initialize game
+        function init() {
+            gameState.selectedRecipe = gameState.recipes.find(r => r.unlocked);
+            renderRecipes();
+            renderHelpers();
+            renderShop();
+            renderUpgrades();
+            renderRecipeBook();
+            updateUI();
+
+            // Auto production from helpers
+            gameState.autoClickTimer = setInterval(() => {
+                autoProduction();
+            }, 100);
+        }
+
+        // Render recipes
+        function renderRecipes() {
+            const grid = document.getElementById('recipesGrid');
+            grid.innerHTML = '';
+            gameState.recipes.filter(r => r.unlocked).forEach(recipe => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card' + (gameState.selectedRecipe?.id === recipe.id ? ' selected' : '');
+                card.onclick = () => selectRecipe(recipe);
+                card.innerHTML = `
+                    <div class="recipe-emoji">${recipe.emoji}</div>
+                    <div class="recipe-name">${recipe.name}</div>
+                    <div class="recipe-time">${recipe.bakeTime}s</div>
+                    <div class="recipe-yield">+${recipe.yield} cookies</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Select recipe
+        function selectRecipe(recipe) {
+            gameState.selectedRecipe = recipe;
+            renderRecipes();
+        }
+
+        // Bake
+        function bake() {
+            if (gameState.isBaking || !gameState.selectedRecipe) return;
+
+            gameState.isBaking = true;
+            gameState.bakingProgress = 0;
+            const bakeTime = gameState.selectedRecipe.bakeTime / gameState.bakeSpeedMultiplier;
+            const startTime = Date.now();
+
+            // Update oven display
+            const ovenContent = document.getElementById('ovenContent');
+            const oven = document.getElementById('oven');
+            oven.classList.add('active');
+            ovenContent.innerHTML = '<div class="cookies-baking"><span class="baking-cookie">🍪</span><span class="baking-cookie">🍪</span><span class="baking-cookie">🍪</span></div>';
+
+            gameState.bakingTimer = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                gameState.bakingProgress = (elapsed / bakeTime) * 100;
+
+                if (gameState.bakingProgress >= 100) {
+                    clearInterval(gameState.bakingTimer);
+                    completeBake();
+                }
+            }, 50);
+
+            updateUI();
+        }
+
+        // Complete bake
+        function completeBake() {
+            gameState.isBaking = false;
+            gameState.bakingProgress = 0;
+            const yield_ = Math.floor(gameState.selectedRecipe.yield * gameState.yieldMultiplier);
+            gameState.cookies += yield_;
+            gameState.experience += 10;
+            checkLevelUp();
+
+            // Reset oven display
+            const ovenContent = document.getElementById('ovenContent');
+            const oven = document.getElementById('oven');
+            oven.classList.remove('active');
+            ovenContent.innerHTML = 'Ready to bake!';
+
+            updateUI();
+        }
+
+        // Sell cookies
+        function sellCookies(item) {
+            if (gameState.cookies >= item.quantity) {
+                gameState.cookies -= item.quantity;
+                gameState.currency += item.price;
+                updateUI();
+            }
+        }
+
+        // Hire helper
+        function hireHelper(helper) {
+            if (gameState.currency >= helper.cost) {
+                gameState.currency -= helper.cost;
+                helper.owned += 1;
+                updateBakingRate();
+                renderHelpers();
+                updateUI();
+            }
+        }
+
+        // Purchase upgrade
+        function purchaseUpgrade(upgrade) {
+            if (gameState.currency >= upgrade.cost) {
+                gameState.currency -= upgrade.cost;
+                upgrade.purchased = true;
+
+                if (upgrade.effect === 'bakeSpeed') {
+                    gameState.bakeSpeedMultiplier *= upgrade.value;
+                } else if (upgrade.effect === 'yield') {
+                    gameState.yieldMultiplier *= upgrade.value;
+                } else if (upgrade.effect === 'helperProduction') {
+                    gameState.helperProductionMultiplier *= upgrade.value;
+                }
+
+                updateBakingRate();
+                renderUpgrades();
+                updateUI();
+            }
+        }
+
+        // Update baking rate
+        function updateBakingRate() {
+            let rate = 0;
+            gameState.helpers.forEach(helper => {
+                rate += helper.owned * helper.production * gameState.helperProductionMultiplier;
+            });
+            gameState.bakingRate = rate;
+        }
+
+        // Check level up
+        function checkLevelUp() {
+            if (gameState.experience >= gameState.experienceToNextLevel) {
+                gameState.level += 1;
+                gameState.experience = 0;
+                gameState.experienceToNextLevel = Math.floor(gameState.experienceToNextLevel * 1.5);
+
+                const nextRecipe = gameState.recipes.find(r => r.unlockedAt === gameState.level && !r.unlocked);
+                if (nextRecipe) {
+                    nextRecipe.unlocked = true;
+                    renderRecipes();
+                    renderRecipeBook();
+                }
+            }
+        }
+
+        // Auto production
+        function autoProduction() {
+            if (gameState.bakingRate > 0) {
+                gameState.cookies += gameState.bakingRate / 10;
+                updateUI();
+            }
+        }
+
+        // Render helpers
+        function renderHelpers() {
+            const grid = document.getElementById('helpersGrid');
+            grid.innerHTML = '';
+            gameState.helpers.forEach(helper => {
+                const card = document.createElement('div');
+                card.className = 'helper-card';
+                card.innerHTML = `
+                    <div class="helper-emoji">${helper.emoji}</div>
+                    <div class="helper-name">${helper.name}</div>
+                    <div class="helper-count">Owned: ${helper.owned}</div>
+                    <div class="helper-cost">${helper.cost} gold</div>
+                    <button onclick="hireHelper(gameState.helpers[${gameState.helpers.indexOf(helper)}])" ${gameState.currency < helper.cost ? 'disabled' : ''}>Hire</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Render shop
+        function renderShop() {
+            const container = document.getElementById('shopItems');
+            container.innerHTML = '';
+            gameState.shopItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'shop-item';
+                div.innerHTML = `
+                    <div class="shop-item-header">
+                        <span class="shop-item-name">${item.name}</span>
+                        <span class="shop-item-price">${item.price} gold</span>
+                    </div>
+                    <div class="shop-item-description">${item.description}</div>
+                    <button class="success full-width" onclick="sellCookies(gameState.shopItems[${gameState.shopItems.indexOf(item)}])" ${gameState.cookies < item.quantity ? 'disabled' : ''}>Sell</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Render upgrades
+        function renderUpgrades() {
+            const container = document.getElementById('upgradesList');
+            container.innerHTML = '';
+            gameState.upgrades.forEach(upgrade => {
+                const div = document.createElement('div');
+                div.className = 'upgrade-item' + (upgrade.purchased ? ' purchased' : '');
+                div.innerHTML = `
+                    <div class="upgrade-header">
+                        <span class="upgrade-name">${upgrade.name}</span>
+                        <span class="${upgrade.purchased ? 'upgrade-status' : 'upgrade-cost'}">${upgrade.purchased ? '✓ Owned' : upgrade.cost + ' gold'}</span>
+                    </div>
+                    <div class="upgrade-description">${upgrade.description}</div>
+                    ${!upgrade.purchased ? `<button class="secondary full-width" onclick="purchaseUpgrade(gameState.upgrades[${gameState.upgrades.indexOf(upgrade)}])" ${gameState.currency < upgrade.cost ? 'disabled' : ''}>Buy</button>` : ''}
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Render recipe book
+        function renderRecipeBook() {
+            const container = document.getElementById('recipeBook');
+            container.innerHTML = '';
+            gameState.recipes.forEach(recipe => {
+                const div = document.createElement('div');
+                div.className = 'recipe-item' + (recipe.unlocked ? ' unlocked' : '');
+                div.innerHTML = `
+                    <span class="recipe-emoji">${recipe.emoji}</span>
+                    <span class="recipe-item-name">${recipe.name}</span>
+                    <span class="${recipe.unlocked ? 'recipe-check' : 'recipe-lock'}">${recipe.unlocked ? '✓' : '🔒 Lvl ' + recipe.unlockedAt}</span>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Update UI
+        function updateUI() {
+            document.getElementById('cookieCount').textContent = Math.floor(gameState.cookies);
+            document.getElementById('currencyCount').textContent = Math.floor(gameState.currency);
+            document.getElementById('bakingRate').textContent = gameState.bakingRate.toFixed(1) + '/s';
+            document.getElementById('levelCount').textContent = gameState.level;
+
+            if (gameState.isBaking) {
+                document.getElementById('bakingStatus').textContent = `Baking: ${gameState.selectedRecipe.name} (${gameState.bakingProgress.toFixed(0)}%)`;
+            } else {
+                document.getElementById('bakingStatus').textContent = 'Select a recipe to start baking';
+            }
+
+            document.getElementById('bakeBtn').disabled = gameState.isBaking || !gameState.selectedRecipe;
+
+            // Update shop buttons
+            gameState.shopItems.forEach((item, idx) => {
+                const buttons = document.querySelectorAll('.shop-item button');
+                if (buttons[idx]) buttons[idx].disabled = gameState.cookies < item.quantity;
+            });
+
+            // Update helper buttons
+            gameState.helpers.forEach((helper, idx) => {
+                const buttons = document.querySelectorAll('.helper-card button');
+                if (buttons[idx]) buttons[idx].disabled = gameState.currency < helper.cost;
+            });
+
+            // Update upgrade buttons
+            gameState.upgrades.forEach((upgrade, idx) => {
+                const buttons = document.querySelectorAll('.upgrade-item button');
+                if (buttons[idx]) buttons[idx].disabled = gameState.currency < upgrade.cost;
+            });
+        }
+
+        // Start game
+        init();
+    </script>
+</body>
+</html>

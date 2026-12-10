@@ -13,6 +13,11 @@ const routes = [
         path: '/about',
         component: () => import('pages/PageAbout.vue'),
         name: 'About'
+      },
+      {
+        path: '/cookie-bakery',
+        component: () => import('pages/PageCookieBakery.vue'),
+        name: 'CookieBakery'
       }
     ]
   },
