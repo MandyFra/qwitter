@@ -81,6 +81,18 @@
 
           <q-item-section class="text-h6 text-weight-bold">Cookie Baking Game</q-item-section>
         </q-item>
+        <q-item
+          to="/raining-brownies"
+          v-ripple
+          clickable
+          exact
+        >
+          <q-item-section avatar>
+            <q-icon name="fas fa-cube" size="md" />
+          </q-item-section>
+
+          <q-item-section class="text-h6 text-weight-bold">Raining Brownies</q-item-section>
+        </q-item>
       </q-list>
 
     </q-drawer>
