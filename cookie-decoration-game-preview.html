@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Decoration Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1400px;
+            width: 100%;
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f5576c;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .game-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .game-wrapper {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        .game-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #f5576c;
+            margin-bottom: 10px;
+        }
+
+        .canvas-container {
+            background: #fff9f0;
+            border: 3px solid #f5576c;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 350px;
+            position: relative;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            cursor: crosshair;
+            border-radius: 10px;
+        }
+
+        .tools-panel {
+            background: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+        }
+
+        .tool-btn {
+            padding: 12px 15px;
+            border: 2px solid #f5576c;
+            background: white;
+            color: #f5576c;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .tool-btn:hover {
+            background: #f5576c;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .tool-btn:focus-visible {
+            outline: 3px solid #f093fb;
+            outline-offset: 2px;
+        }
+
+        .tool-btn.active {
+            background: #f5576c;
+            color: white;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .color-picker-wrapper {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .color-option:focus-visible {
+            outline: 3px solid #f093fb;
+            outline-offset: 2px;
+        }
+
+        .color-option.selected {
+            border-color: #333;
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #333;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .score-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .accuracy-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .accuracy-fill {
+            background: #4ade80;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-primary:focus-visible {
+            outline: 3px solid #333;
+            outline-offset: 2px;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #f5576c;
+            border: 2px solid #f5576c;
+        }
+
+        .btn-secondary:hover {
+            background: #f5576c;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:focus-visible {
+            outline: 3px solid #f093fb;
+            outline-offset: 2px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .size-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .size-control label {
+            font-weight: bold;
+            color: #333;
+            min-width: 60px;
+        }
+
+        .size-control input[type="range"] {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .size-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h2 {
+            color: #f5576c;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .final-score {
+            font-size: 3em;
+            font-weight: bold;
+            color: #f093fb;
+            margin: 20px 0;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .clear-btn:focus-visible {
+            outline: 3px solid #f093fb;
+            outline-offset: 2px;
+        }
+
+        .info-text {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        .accessibility-skip {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #f5576c;
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+        }
+
+        .accessibility-skip:focus {
+            top: 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" class="accessibility-skip">Skip to main content</a>
+    
+    <div class="container">
+        <h1>🍪 Cookie Decoration Game</h1>
+        
+        <div class="game-wrapper">
+            <!-- Target Cookie Section -->
+            <div class="game-section">
+                <div class="section-title">Target Cookie</div>
+                <div class="canvas-container">
+                    <canvas id="targetCanvas" width="300" height="300" aria-label="Target cookie design to match"></canvas>
+                </div>
+                <p class="info-text">Match this cookie design to earn points!</p>
+            </div>
+
+            <!-- Player Canvas Section -->
+            <div class="game-section">
+                <div class="section-title">Your Cookie</div>
+                <div class="canvas-container">
+                    <canvas id="playerCanvas" width="300" height="300" aria-label="Your cookie canvas - decorate this"></canvas>
+                </div>
+                <p class="info-text">Decorate your cookie using the tools below</p>
+            </div>
+        </div>
+
+        <!-- Tools Section -->
+        <div class="game-section">
+            <div class="section-title">Decoration Tools</div>
+            
+            <div class="tools-panel">
+                <button class="tool-btn active" data-tool="brush" aria-pressed="true">🎨 Brush</button>
+                <button class="tool-btn" data-tool="sprinkles" aria-pressed="false">✨ Sprinkles</button>
+                <button class="tool-btn" data-tool="frosting" aria-pressed="false">🧁 Frosting</button>
+                <button class="tool-btn" data-tool="dots" aria-pressed="false">⭐ Dots</button>
+                <button class="tool-btn" data-tool="lines" aria-pressed="false">〰️ Lines</button>
+                <button class="tool-btn" data-tool="eraser" aria-pressed="false">🗑️ Eraser</button>
+            </div>
+
+            <!-- Color Picker -->
+            <div style="margin-top: 15px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 10px;">Colors:</label>
+                <div class="color-picker-wrapper">
+                    <div class="color-option selected" data-color="#FF6B9D" style="background: #FF6B9D;" aria-label="Pink color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#FFC75F" style="background: #FFC75F;" aria-label="Orange color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#845EC2" style="background: #845EC2;" aria-label="Purple color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#00D9FF" style="background: #00D9FF;" aria-label="Cyan color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#FF9671" style="background: #FF9671;" aria-label="Red color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#F9F871" style="background: #F9F871; border-color: #999;" aria-label="Yellow color" role="button" tabindex="0"></div>
+                    <div class="color-option" data-color="#FFFFFF" style="background: #FFFFFF; border-color: #999;" aria-label="White color" role="button" tabindex="0"></div>
+                </div>
+            </div>
+
+            <!-- Size Control -->
+            <div class="size-control">
+                <label for="brushSize">Brush Size:</label>
+                <input type="range" id="brushSize" min="2" max="50" value="10" aria-label="Adjust brush size">
+                <span class="size-value" id="sizeValue">10</span>
+            </div>
+        </div>
+
+        <!-- Score Display -->
+        <div class="score-display">
+            <div>Current Score</div>
+            <div class="score-value" id="scoreValue">0</div>
+            <div>Accuracy: <span id="accuracyPercent">0</span>%</div>
+            <div class="accuracy-bar">
+                <div class="accuracy-fill" id="accuracyFill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <button class="btn btn-primary" id="submitBtn">Submit Cookie</button>
+            <button class="btn btn-secondary" id="clearBtn">Clear Canvas</button>
+            <button class="btn btn-secondary" id="newGameBtn">New Game</button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div class="modal" id="resultsModal">
+        <div class="modal-content">
+            <h2>Game Complete!</h2>
+            <p>Your Final Score</p>
+            <div class="final-score" id="finalScore">0</div>
+            <p id="resultMessage"></p>
+            <button class="btn btn-primary" onclick="document.getElementById('resultsModal').classList.remove('show'); startNewGame();">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            currentTool: 'brush',
+            currentColor: '#FF6B9D',
+            brushSize: 10,
+            isDrawing: false,
+            targetCookie: null,
+            playerCookie: null,
+            score: 0
+        };
+
+        // Canvas Setup
+        const targetCanvas = document.getElementById('targetCanvas');
+        const playerCanvas = document.getElementById('playerCanvas');
+        const targetCtx = targetCanvas.getContext('2d');
+        const playerCtx = playerCanvas.getContext('2d');
+
+        // Initialize
+        function init() {
+            setupEventListeners();
+            generateTargetCookie();
+            clearPlayerCanvas();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Tool buttons
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.addEventListener('click', selectTool);
+            });
+
+            // Color options
+            document.querySelectorAll('.color-option').forEach(color => {
+                color.addEventListener('click', selectColor);
+                color.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectColor.call(color);
+                    }
+                });
+            });
+
+            // Brush size
+            document.getElementById('brushSize').addEventListener('input', (e) => {
+                gameState.brushSize = parseInt(e.target.value);
+                document.getElementById('sizeValue').textContent = gameState.brushSize;
+            });
+
+            // Canvas drawing
+            playerCanvas.addEventListener('mousedown', startDrawing);
+            playerCanvas.addEventListener('mousemove', draw);
+            playerCanvas.addEventListener('mouseup', stopDrawing);
+            playerCanvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch support
+            playerCanvas.addEventListener('touchstart', handleTouch);
+            playerCanvas.addEventListener('touchmove', handleTouch);
+            playerCanvas.addEventListener('touchend', stopDrawing);
+
+            // Buttons
+            document.getElementById('submitBtn').addEventListener('click', submitCookie);
+            document.getElementById('clearBtn').addEventListener('click', clearPlayerCanvas);
+            document.getElementById('newGameBtn').addEventListener('click', startNewGame);
+        }
+
+        // Tool Selection
+        function selectTool(e) {
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.setAttribute('aria-pressed', 'false');
+            });
+            e.target.classList.add('active');
+            e.target.setAttribute('aria-pressed', 'true');
+            gameState.currentTool = e.target.dataset.tool;
+        }
+
+        // Color Selection
+        function selectColor(e) {
+            document.querySelectorAll('.color-option').forEach(color => {
+                color.classList.remove('selected');
+            });
+            this.classList.add('selected');
+            gameState.currentColor = this.dataset.color;
+        }
+
+        // Drawing Functions
+        function startDrawing(e) {
+            gameState.isDrawing = true;
+            const rect = playerCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            playerCtx.beginPath();
+            playerCtx.moveTo(x, y);
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            playerCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function draw(e) {
+            if (!gameState.isDrawing) return;
+
+            const rect = playerCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            playerCtx.lineCap = 'round';
+            playerCtx.lineJoin = 'round';
+            playerCtx.lineWidth = gameState.brushSize;
+
+            if (gameState.currentTool === 'eraser') {
+                playerCtx.clearRect(x - gameState.brushSize / 2, y - gameState.brushSize / 2, gameState.brushSize, gameState.brushSize);
+            } else if (gameState.currentTool === 'brush') {
+                playerCtx.strokeStyle = gameState.currentColor;
+                playerCtx.lineTo(x, y);
+                playerCtx.stroke();
+            } else if (gameState.currentTool === 'sprinkles') {
+                drawSprinkles(x, y);
+            } else if (gameState.currentTool === 'frosting') {
+                drawFrosting(x, y);
+            } else if (gameState.currentTool === 'dots') {
+                drawDots(x, y);
+            } else if (gameState.currentTool === 'lines') {
+                drawLines(x, y);
+            }
+
+            updateScore();
+        }
+
+        function stopDrawing() {
+            gameState.isDrawing = false;
+            playerCtx.closePath();
+        }
+
+        // Drawing Tools
+        function drawSprinkles(x, y) {
+            playerCtx.fillStyle = gameState.currentColor;
+            for (let i = 0; i < 5; i++) {
+                const angle = (Math.PI * 2 * i) / 5;
+                const sx = x + Math.cos(angle) * 15;
+                const sy = y + Math.sin(angle) * 15;
+                playerCtx.fillRect(sx - 2, sy - 2, 4, 4);
+            }
+        }
+
+        function drawFrosting(x, y) {
+            playerCtx.fillStyle = gameState.currentColor;
+            playerCtx.beginPath();
+            playerCtx.arc(x, y, gameState.brushSize / 2, 0, Math.PI * 2);
+            playerCtx.fill();
+        }
+
+        function drawDots(x, y) {
+            playerCtx.fillStyle = gameState.currentColor;
+            for (let i = 0; i < 3; i++) {
+                const offsetX = (Math.random() - 0.5) * gameState.brushSize;
+                const offsetY = (Math.random() - 0.5) * gameState.brushSize;
+                playerCtx.beginPath();
+                playerCtx.arc(x + offsetX, y + offsetY, 3, 0, Math.PI * 2);
+                playerCtx.fill();
+            }
+        }
+
+        function drawLines(x, y) {
+            playerCtx.strokeStyle = gameState.currentColor;
+            playerCtx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                const offsetY = (i - 1) * 5;
+                playerCtx.beginPath();
+                playerCtx.moveTo(x - 20, y + offsetY);
+                playerCtx.lineTo(x + 20, y + offsetY);
+                playerCtx.stroke();
+            }
+        }
+
+        // Generate Target Cookie
+        function generateTargetCookie() {
+            targetCtx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+            
+            // Draw cookie base
+            drawCookieBase(targetCtx, 150, 150, 100);
+            
+            // Add random decorations
+            const decorations = Math.floor(Math.random() * 3) + 2;
+            for (let i = 0; i < decorations; i++) {
+                const x = Math.random() * 200 + 50;
+                const y = Math.random() * 200 + 50;
+                const colors = ['#FF6B9D', '#FFC75F', '#845EC2', '#00D9FF', '#FF9671'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                
+                const decorationType = Math.floor(Math.random() * 4);
+                targetCtx.fillStyle = color;
+                
+                if (decorationType === 0) {
+                    // Circles
+                    targetCtx.beginPath();
+                    targetCtx.arc(x, y, 15, 0, Math.PI * 2);
+                    targetCtx.fill();
+                } else if (decorationType === 1) {
+                    // Squares
+                    targetCtx.fillRect(x - 10, y - 10, 20, 20);
+                } else if (decorationType === 2) {
+                    // Sprinkles
+                    for (let j = 0; j < 5; j++) {
+                        const angle = (Math.PI * 2 * j) / 5;
+                        const sx = x + Math.cos(angle) * 12;
+                        const sy = y + Math.sin(angle) * 12;
+                        targetCtx.fillRect(sx - 2, sy - 2, 4, 4);
+                    }
+                } else {
+                    // Lines
+                    targetCtx.strokeStyle = color;
+                    targetCtx.lineWidth = 3;
+                    targetCtx.beginPath();
+                    targetCtx.moveTo(x - 15, y);
+                    targetCtx.lineTo(x + 15, y);
+                    targetCtx.stroke();
+                }
+            }
+        }
+
+        function drawCookieBase(ctx, x, y, radius) {
+            // Cookie circle
+            ctx.fillStyle = '#D2691E';
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Cookie shine
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.beginPath();
+            ctx.arc(x - 20, y - 20, 30, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Clear Player Canvas
+        function clearPlayerCanvas() {
+            playerCtx.clearRect(0, 0, playerCanvas.width, playerCanvas.height);
+            drawCookieBase(playerCtx, 150, 150, 100);
+            updateScore();
+        }
+
+        // Update Score
+        function updateScore() {
+            const targetImageData = targetCtx.getImageData(0, 0, targetCanvas.width, targetCanvas.height);
+            const playerImageData = playerCtx.getImageData(0, 0, playerCanvas.width, playerCanvas.height);
+            
+            const targetData = targetImageData.data;
+            const playerData = playerImageData.data;
+            
+            let matchPixels = 0;
+            let totalPixels = 0;
+            
+            for (let i = 0; i < targetData.length; i += 4) {
+                const targetAlpha = targetData[i + 3];
+                const playerAlpha = playerData[i + 3];
+                
+                if (targetAlpha > 128 || playerAlpha > 128) {
+                    totalPixels++;
+                    
+                    const rDiff = Math.abs(targetData[i] - playerData[i]);
+                    const gDiff = Math.abs(targetData[i + 1] - playerData[i + 1]);
+                    const bDiff = Math.abs(targetData[i + 2] - playerData[i + 2]);
+                    const aDiff = Math.abs(targetAlpha - playerAlpha);
+                    
+                    const colorDiff = (rDiff + gDiff + bDiff + aDiff) / 4;
+                    
+                    if (colorDiff < 50) {
+                        matchPixels++;
+                    }
+                }
+            }
+            
+            const accuracy = totalPixels > 0 ? Math.round((matchPixels / totalPixels) * 100) : 0;
+            gameState.score = accuracy;
+            
+            document.getElementById('scoreValue').textContent = accuracy;
+            document.getElementById('accuracyPercent').textContent = accuracy;
+            document.getElementById('accuracyFill').style.width = accuracy + '%';
+        }
+
+        // Submit Cookie
+        function submitCookie() {
+            const score = gameState.score;
+            let message = '';
+            
+            if (score >= 80) {
+                message = '🌟 Excellent! You\'re a cookie decorating master!';
+            } else if (score >= 60) {
+                message = '👍 Great job! You\'re getting the hang of it!';
+            } else if (score >= 40) {
+                message = '😊 Good effort! Keep practicing!';
+            } else {
+                message = '🎨 Keep trying! You\'ll get better!';
+            }
+            
+            document.getElementById('finalScore').textContent = score + '%';
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultsModal').classList.add('show');
+        }
+
+        // Start New Game
+        function startNewGame() {
+            generateTargetCookie();
+            clearPlayerCanvas();
+            gameState.score = 0;
+        }
+
+        // Initialize game on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
