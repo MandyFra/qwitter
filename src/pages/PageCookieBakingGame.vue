@@ -150,28 +150,60 @@
 
       <!-- Stage 4: Decorating -->
       <section v-if="currentStage === 3" class="stage-section" aria-label="Stage 4: Decorate Cookies">
-        <h2>Stage 4: Decorate Your Cookies</h2>
-        <p class="stage-description">Click on the cookie to add frosting and toppings!</p>
+        <h2>Stage 4: Decorate Your Sugar Cookie</h2>
+        <p class="stage-description">Add star sprinkles and toppings to your sugar cookie! Move your mouse over it to decorate.</p>
 
         <div class="decorating-container">
+          <div class="color-picker-section">
+            <div class="color-picker-group">
+              <label for="sprinkle-color">Sprinkle Color:</label>
+              <input
+                id="sprinkle-color"
+                type="color"
+                v-model="sprinkleColor"
+                aria-label="Choose sprinkle color"
+              />
+              <span class="color-preview" :style="{ backgroundColor: sprinkleColor }"></span>
+            </div>
+            <div class="color-picker-group">
+              <label for="icing-color">Icing Color:</label>
+              <input
+                id="icing-color"
+                type="color"
+                v-model="icingColor"
+                aria-label="Choose icing color"
+              />
+              <span class="color-preview" :style="{ backgroundColor: icingColor }"></span>
+            </div>
+          </div>
+
           <div class="decoration-canvas">
             <div
               class="cookie-canvas"
               @click="addDecoration"
+              @mousemove="handleDecorationMouseMove"
+              @mouseleave="stopDecorating"
               role="button"
               tabindex="0"
               @keydown.enter="addDecoration"
               @keydown.space="addDecoration"
-              aria-label="Cookie canvas - click to add decorations"
+              aria-label="Cookie canvas - move mouse or click to add decorations"
             >
               <div class="cookie-base">🍪</div>
               <div
                 v-for="(deco, index) in decorations"
                 :key="index"
                 class="decoration"
-                :style="{ left: deco.x + '%', top: deco.y + '%' }"
+                :style="{ left: deco.x + '%', top: deco.y + '%', color: deco.color }"
               >
                 {{ deco.emoji }}
+              </div>
+              <div
+                v-if="decorationPreview"
+                class="decoration-preview"
+                :style="{ left: decorationPreview.x + '%', top: decorationPreview.y + '%', color: decorationPreview.color }"
+              >
+                {{ decorationPreview.emoji }}
               </div>
             </div>
           </div>
@@ -191,6 +223,17 @@
                 {{ option.emoji }}
               </button>
             </div>
+          </div>
+
+          <div class="decoration-mode-toggle">
+            <label>
+              <input
+                type="checkbox"
+                v-model="mouseDecoratingMode"
+                aria-label="Toggle mouse decoration mode"
+              />
+              <span>Mouse Decoration Mode ({{ mouseDecoratingMode ? 'ON' : 'OFF' }})</span>
+            </label>
           </div>
 
           <div class="decoration-count" role="status" aria-live="polite">
@@ -286,14 +329,20 @@ export default {
       
       // Stage 4: Decorating
       decorationOptions: [
+        { id: 'sprinkles', name: 'Sprinkles', emoji: '⭐' },
         { id: 'frosting', name: 'Frosting', emoji: '🍦' },
-        { id: 'sprinkles', name: 'Sprinkles', emoji: '✨' },
         { id: 'hearts', name: 'Hearts', emoji: '❤️' },
-        { id: 'stars', name: 'Stars', emoji: '⭐' },
+        { id: 'stars', name: 'Stars', emoji: '✨' },
         { id: 'cherries', name: 'Cherries', emoji: '🍒' }
       ],
-      selectedDecoration: 'frosting',
-      decorations: []
+      selectedDecoration: 'sprinkles',
+      decorations: [],
+      mouseDecoratingMode: true,
+      decorationPreview: null,
+      lastDecorationTime: 0,
+      decorationThrottle: 100, // milliseconds between decorations
+      sprinkleColor: '#FFD700', // Gold
+      icingColor: '#FF69B4' // Hot pink
     };
   },
   computed: {
@@ -442,12 +491,54 @@ export default {
       this.selectedDecoration = decorationId;
     },
     
+    handleDecorationMouseMove(event) {
+      if (!this.mouseDecoratingMode) {
+        this.decorationPreview = null;
+        return;
+      }
+
+      const rect = event.currentTarget.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width) * 100;
+      const y = ((event.clientY - rect.top) / rect.height) * 100;
+      
+      // Determine color based on selected decoration
+      let color = this.selectedDecoration === 'sprinkles' ? this.sprinkleColor : this.icingColor;
+      
+      // Show preview
+      this.decorationPreview = {
+        x: x,
+        y: y,
+        emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji,
+        color: color
+      };
+      
+      // Add decoration with throttling
+      const now = Date.now();
+      if (now - this.lastDecorationTime > this.decorationThrottle) {
+        if (this.decorations.length < 30) {
+          this.decorations.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            emoji: this.decorationPreview.emoji,
+            color: color
+          });
+          this.lastDecorationTime = now;
+        }
+      }
+    },
+    
+    stopDecorating() {
+      this.decorationPreview = null;
+    },
+    
     addDecoration() {
-      if (this.decorations.length < 15) {
+      if (this.decorations.length < 30) {
+        let color = this.selectedDecoration === 'sprinkles' ? this.sprinkleColor : this.icingColor;
         this.decorations.push({
           x: Math.random() * 80 + 10,
           y: Math.random() * 80 + 10,
-          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji
+          emoji: this.decorationOptions.find(d => d.id === this.selectedDecoration).emoji,
+          color: color
         });
       }
     },
@@ -463,8 +554,13 @@ export default {
       this.mixCount = 0;
       this.bakingProgress = 0;
       this.decorations = [];
-      this.selectedDecoration = 'frosting';
+      this.selectedDecoration = 'sprinkles';
       this.mixingParticles = [];
+      this.decorationPreview = null;
+      this.lastDecorationTime = 0;
+      this.mouseDecoratingMode = true;
+      this.sprinkleColor = '#FFD700';
+      this.icingColor = '#FF69B4';
     }
   }
 };
@@ -840,6 +936,54 @@ export default {
   margin-bottom: 30px;
 }
 
+.color-picker-section {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.color-picker-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  label {
+    font-weight: bold;
+    color: #19547b;
+    white-space: nowrap;
+  }
+
+  input[type="color"] {
+    width: 50px;
+    height: 50px;
+    border: 3px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: #ffd89b;
+      box-shadow: 0 2px 8px rgba(255, 152, 0, 0.2);
+    }
+
+    &:focus-visible {
+      outline: 3px solid #19547b;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.color-preview {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #999;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
 .decoration-canvas {
   width: 280px;
   height: 280px;
@@ -889,6 +1033,14 @@ export default {
   font-size: 1.5em;
   animation: popIn 0.4s ease-out;
   pointer-events: none;
+}
+
+.decoration-preview {
+  position: absolute;
+  font-size: 1.5em;
+  opacity: 0.5;
+  pointer-events: none;
+  animation: pulse 0.6s ease-in-out infinite;
 }
 
 .decoration-options {
@@ -950,6 +1102,33 @@ export default {
   margin-top: 15px;
   color: #666;
   font-weight: bold;
+}
+
+.decoration-mode-toggle {
+  margin-top: 15px;
+  text-align: center;
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+    color: #19547b;
+    font-weight: 500;
+    user-select: none;
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #ff9800;
+    }
+
+    &:hover {
+      color: #ff9800;
+    }
+  }
 }
 
 // Completion Screen
