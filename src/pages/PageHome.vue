@@ -65,6 +65,17 @@
                 </span>
               </q-item-label>
               <q-item-label class="qweet-content text-body1">{{ qweet.content }}</q-item-label>
+              <div class="sentiment-badge q-mt-sm">
+                <q-chip
+                  :color="getSentimentColor(getSentimentAnalysis(qweet.content).label)"
+                  text-color="white"
+                  :icon="getSentimentIcon(getSentimentAnalysis(qweet.content).label)"
+                  size="sm"
+                  dense
+                >
+                  {{ getSentimentAnalysis(qweet.content).label }}
+                </q-chip>
+              </div>
               <div class="qweet-icons row justify-between q-mt-sm">
                 <q-btn
                   color="grey"
@@ -108,6 +119,7 @@
 <script>
 import db from 'src/boot/firebase'
 import { formatDistance } from 'date-fns'
+import { analyzeSentiment, getSentimentColor, getSentimentIcon } from 'src/services/sentimentAnalyzer'
 
 export default {
   name: 'PageHome',
@@ -163,6 +175,15 @@ export default {
         // The document probably doesn't exist.
         console.error('Error updating document: ', error)
       })
+    },
+    getSentimentAnalysis(content) {
+      return analyzeSentiment(content)
+    },
+    getSentimentColor(label) {
+      return getSentimentColor(label)
+    },
+    getSentimentIcon(label) {
+      return getSentimentIcon(label)
     }
   },
   filters: {
@@ -208,6 +229,8 @@ export default {
   border-top: 1px solid rgba(0, 0, 0, 0.12)
 .qweet-content
   white-space: pre-line
+.sentiment-badge
+  margin-bottom: 8px
 .qweet-icons
   margin-left: -5px
 </style>
