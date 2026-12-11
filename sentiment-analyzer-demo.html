@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qwitter Sentiment Analysis Model - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .demo-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result.hidden {
+            display: none;
+        }
+
+        .sentiment-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .sentiment-badge.positive {
+            background: #4caf50;
+            color: white;
+        }
+
+        .sentiment-badge.negative {
+            background: #f44336;
+            color: white;
+        }
+
+        .sentiment-badge.neutral {
+            background: #9e9e9e;
+            color: white;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .detail-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: 600;
+        }
+
+        .examples {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .example-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .example-card:hover {
+            background: #e8eaf6;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .example-text {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .example-sentiment {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .example-sentiment.positive {
+            background: #4caf50;
+        }
+
+        .example-sentiment.negative {
+            background: #f44336;
+        }
+
+        .example-sentiment.neutral {
+            background: #9e9e9e;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            color: #1565c0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #667eea;
+            transition: width 0.3s;
+        }
+
+        .score-display {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .demo-section {
+                padding: 20px;
+            }
+
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 Qwitter Sentiment Analysis Model</h1>
+            <p>Real-time sentiment analysis for qweets using lexicon-based NLP</p>
+        </header>
+
+        <div class="demo-section">
+            <h2>Try It Out</h2>
+            <div class="info-box">
+                ℹ️ Enter any text to analyze its sentiment. The model detects positive, negative, and neutral sentiments using a lexicon-based approach with intensifiers and negation handling.
+            </div>
+
+            <div class="input-group">
+                <label for="textInput">Enter text to analyze:</label>
+                <textarea id="textInput" placeholder="Type something... e.g., 'I love this! It's amazing!'"></textarea>
+            </div>
+
+            <button onclick="analyzeSentiment()">Analyze Sentiment</button>
+
+            <div id="result" class="result hidden">
+                <div id="badge" class="sentiment-badge"></div>
+                <div class="result-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Sentiment</div>
+                        <div class="detail-value" id="sentimentLabel">-</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Score</div>
+                        <div class="score-display">
+                            <span class="score-value" id="scoreValue">0</span>
+                            <div style="flex: 1;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill" style="width: 50%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Confidence</div>
+                        <div class="detail-value" id="confidenceValue">0%</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Sentiment Words Found</div>
+                        <div class="detail-value" id="wordCountValue">0</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>Example Qweets</h2>
+            <p style="color: #666; margin-bottom: 20px;">Click any example to analyze it:</p>
+            <div class="examples" id="examplesContainer"></div>
+        </div>
+
+        <div class="demo-section">
+            <h2>How It Works</h2>
+            <div style="color: #555; line-height: 1.8;">
+                <p><strong>1. Tokenization:</strong> Text is split into words and normalized to lowercase.</p>
+                <p><strong>2. Sentiment Scoring:</strong> Each word is scored based on a dictionary of positive and negative words.</p>
+                <p><strong>3. Intensifiers:</strong> Words like "very" and "extremely" amplify the sentiment score.</p>
+                <p><strong>4. Negation Handling:</strong> Words like "not" and "never" flip the sentiment polarity.</p>
+                <p><strong>5. Normalization:</strong> The final score is normalized to a range of -1 to 1.</p>
+                <p><strong>6. Classification:</strong> Scores > 0.1 are positive, < -0.1 are negative, otherwise neutral.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built for Qwitter • Sentiment Analysis Model • Jacob's Workshop</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sentiment Analyzer Implementation
+        const POSITIVE_WORDS = {
+            'love': 2, 'amazing': 2, 'awesome': 2, 'great': 1.5, 'good': 1.5,
+            'excellent': 2, 'fantastic': 2, 'wonderful': 2, 'beautiful': 1.5,
+            'happy': 2, 'joy': 2, 'joyful': 2, 'glad': 1.5, 'delighted': 2,
+            'perfect': 2, 'brilliant': 2, 'superb': 2, 'outstanding': 2,
+            'best': 1.5, 'better': 1, 'nice': 1, 'cool': 1,
+            'incredible': 2, 'fabulous': 2, 'marvelous': 2, 'terrific': 2,
+            'splendid': 2, 'magnificent': 2, 'gorgeous': 1.5, 'stunning': 1.5,
+            'impressed': 1.5, 'love': 2, 'adore': 2, 'cherish': 1.5,
+            'treasure': 1.5, 'blessed': 1.5, 'grateful': 1.5, 'thankful': 1.5,
+            'appreciate': 1, 'thanks': 1, 'thank': 1, 'success': 1.5,
+            'successful': 1.5, 'win': 1.5, 'won': 1.5, 'victory': 1.5,
+            'triumph': 1.5, 'celebrate': 1.5, 'celebration': 1.5,
+            'exciting': 1.5, 'excited': 1.5, 'thrilled': 2, 'proud': 1.5,
+            'confidence': 1, 'confident': 1, 'hope': 1, 'hopeful': 1,
+            'optimistic': 1, 'positive': 1, 'bright': 1
+        };
+
+        const NEGATIVE_WORDS = {
+            'hate': 2, 'horrible': 2, 'awful': 2, 'bad': 1.5, 'terrible': 2,
+            'disgusting': 2, 'ugly': 1.5, 'sad': 1.5, 'sadness': 1.5, 'depressed': 2,
+            'depression': 2, 'angry': 2, 'anger': 2, 'furious': 2, 'mad': 1.5,
+            'worst': 2, 'worse': 1, 'poor': 1, 'stupid': 2, 'dumb': 2,
+            'idiot': 2, 'fool': 1.5, 'foolish': 1.5, 'ridiculous': 1.5, 'absurd': 1.5,
+            'pathetic': 2, 'disgusted': 2, 'gross': 1.5, 'nasty': 1.5, 'vile': 2,
+            'evil': 2, 'wicked': 1.5, 'cruel': 1.5, 'mean': 1.5, 'rude': 1.5,
+            'disrespectful': 1.5, 'disrespect': 1.5, 'insult': 1.5, 'insulting': 1.5,
+            'offensive': 1.5, 'offended': 1.5, 'hurt': 1, 'pain': 1, 'painful': 1,
+            'suffer': 1.5, 'suffering': 1.5, 'miserable': 2, 'misery': 2, 'unhappy': 1.5,
+            'disappointed': 1.5, 'disappointment': 1.5, 'disappoint': 1.5, 'fail': 1,
+            'failure': 1, 'failed': 1, 'lose': 1, 'lost': 1, 'loss': 1,
+            'scared': 1.5, 'fear': 1.5, 'afraid': 1.5, 'terrified': 2, 'terror': 2,
+            'panic': 1.5, 'anxious': 1, 'anxiety': 1, 'worried': 1, 'worry': 1,
+            'concern': 0.5, 'concerned': 0.5, 'problem': 0.5, 'trouble': 1
+        };
+
+        const INTENSIFIERS = {
+            'very': 1.5, 'extremely': 1.5, 'incredibly': 1.5, 'absolutely': 1.5,
+            'totally': 1.5, 'completely': 1.5, 'utterly': 1.5, 'so': 1.3,
+            'really': 1.3, 'quite': 1.2, 'rather': 1.2, 'pretty': 1.2,
+            'super': 1.5, 'mega': 1.5, 'ultra': 1.5, 'hyper': 1.5
+        };
+
+        const NEGATIONS = ['not', 'no', 'never', 'neither', 'nobody', 'nothing', 'nowhere', 'isn\'t', 'aren\'t', 'wasn\'t', 'weren\'t', 'hasn\'t', 'haven\'t', 'hadn\'t', 'doesn\'t', 'don\'t', 'didn\'t', 'won\'t', 'wouldn\'t', 'shan\'t', 'shouldn\'t', 'can\'t', 'couldn\'t', 'mustn\'t'];
+
+        function tokenize(text) {
+            return text
+                .toLowerCase()
+                .replace(/[^\w\s']/g, ' ')
+                .split(/\s+/)
+                .filter(word => word.length > 0);
+        }
+
+        function isNegation(word) {
+            return NEGATIONS.includes(word);
+        }
+
+        function getIntensifier(word) {
+            return INTENSIFIERS[word] || 1;
+        }
+
+        function getWordSentiment(word) {
+            if (POSITIVE_WORDS[word]) {
+                return POSITIVE_WORDS[word];
+            }
+            if (NEGATIVE_WORDS[word]) {
+                return -NEGATIVE_WORDS[word];
+            }
+            return 0;
+        }
+
+        function analyzeSentiment(text) {
+            if (!text || typeof text !== 'string' || text.trim().length === 0) {
+                return {
+                    label: 'neutral',
+                    score: 0,
+                    confidence: 0,
+                    wordCount: 0
+                };
+            }
+
+            const words = tokenize(text);
+            let sentimentScore = 0;
+            let wordCount = 0;
+
+            for (let i = 0; i < words.length; i++) {
+                const word = words[i];
+                const prevWord = i > 0 ? words[i - 1] : null;
+                const prevPrevWord = i > 1 ? words[i - 2] : null;
+
+                let wordScore = getWordSentiment(word);
+
+                if (wordScore !== 0) {
+                    const intensifier = getIntensifier(prevWord);
+                    wordScore *= intensifier;
+
+                    if (isNegation(prevWord) || isNegation(prevPrevWord)) {
+                        wordScore *= -0.5;
+                    }
+
+                    sentimentScore += wordScore;
+                    wordCount++;
+                }
+            }
+
+            const normalizedScore = wordCount > 0 ? sentimentScore / wordCount : 0;
+            const clampedScore = Math.max(-1, Math.min(1, normalizedScore));
+
+            let label = 'neutral';
+            let confidence = 0;
+
+            if (clampedScore > 0.1) {
+                label = 'positive';
+                confidence = Math.min(1, clampedScore);
+            } else if (clampedScore < -0.1) {
+                label = 'negative';
+                confidence = Math.min(1, Math.abs(clampedScore));
+            } else {
+                label = 'neutral';
+                confidence = 0;
+            }
+
+            return {
+                label,
+                score: clampedScore,
+                confidence,
+                wordCount
+            };
+        }
+
+        function displayResult(result) {
+            const resultDiv = document.getElementById('result');
+            const badge = document.getElementById('badge');
+            const sentimentLabel = document.getElementById('sentimentLabel');
+            const scoreValue = document.getElementById('scoreValue');
+            const confidenceValue = document.getElementById('confidenceValue');
+            const wordCountValue = document.getElementById('wordCountValue');
+            const progressFill = document.getElementById('progressFill');
+
+            badge.className = `sentiment-badge ${result.label}`;
+            badge.textContent = result.label.charAt(0).toUpperCase() + result.label.slice(1);
+
+            sentimentLabel.textContent = result.label.charAt(0).toUpperCase() + result.label.slice(1);
+            scoreValue.textContent = result.score.toFixed(2);
+            confidenceValue.textContent = (result.confidence * 100).toFixed(0) + '%';
+            wordCountValue.textContent = result.wordCount;
+
+            const progressPercent = ((result.score + 1) / 2) * 100;
+            progressFill.style.width = progressPercent + '%';
+
+            resultDiv.classList.remove('hidden');
+        }
+
+        function handleAnalyze() {
+            const text = document.getElementById('textInput').value;
+            const result = analyzeSentiment(text);
+            displayResult(result);
+        }
+
+        function analyzeSentiment() {
+            handleAnalyze();
+        }
+
+        // Examples
+        const examples = [
+            { text: "I love this! It's amazing!", sentiment: "positive" },
+            { text: "This is terrible and awful", sentiment: "negative" },
+            { text: "I went to the store today", sentiment: "neutral" },
+            { text: "This is not good at all", sentiment: "negative" },
+            { text: "This is very good!", sentiment: "positive" },
+            { text: "I hate this so much", sentiment: "negative" },
+            { text: "Just got promoted! So excited!", sentiment: "positive" },
+            { text: "The weather is nice today", sentiment: "neutral" }
+        ];
+
+        function initializeExamples() {
+            const container = document.getElementById('examplesContainer');
+            examples.forEach(example => {
+                const card = document.createElement('div');
+                card.className = 'example-card';
+                card.innerHTML = `
+                    <div class="example-text">"${example.text}"</div>
+                    <span class="example-sentiment ${example.sentiment}">${example.sentiment}</span>
+                `;
+                card.onclick = () => {
+                    document.getElementById('textInput').value = example.text;
+                    handleAnalyze();
+                };
+                container.appendChild(card);
+            });
+        }
+
+        // Allow Enter key to analyze
+        document.getElementById('textInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                handleAnalyze();
+            }
+        });
+
+        // Initialize
+        initializeExamples();
+    </script>
+</body>
+</html>
